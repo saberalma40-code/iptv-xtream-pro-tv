@@ -14,7 +14,6 @@ jobs:
 
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
     steps:
       - name: Checkout source
@@ -23,7 +22,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -31,33 +30,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Check Android SDK
-        run: |
-          echo "Android SDK: $ANDROID_HOME"
-          which sdkmanager
-          sdkmanager --version
-
       - name: Install Android SDK packages
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-34" "build-tools;34.0.0"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Install dependencies
+        working-directory: XTREME-IPTV-PRO-Android
         run: npm install
 
       - name: Create Android project
+        working-directory: XTREME-IPTV-PRO-Android
         run: npx cap add android
 
       - name: Sync application
+        working-directory: XTREME-IPTV-PRO-Android
         run: npx cap sync android
 
       - name: Build APK
-        working-directory: android
+        working-directory: XTREME-IPTV-PRO-Android/android
         run: ./gradlew assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: XTREME-IPTV-PRO-debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: XTREME-IPTV-PRO-Android/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14
