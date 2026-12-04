@@ -8,15 +8,16 @@
   <style>
     :root {
       --app-bg: #090A0D;
-      --header-bg: #101216;
-      --panel: #17191E;
-      --panel-2: #24272D;
+      --header-bg: rgba(16, 18, 22, 0.86);
+      --panel: rgba(23, 25, 30, 0.84);
+      --panel-2: rgba(36, 39, 45, 0.92);
       --accent: #E58A52;
       --muted: #9DA3AD;
       --active-bg: #FFF3EA;
       --active-text: #9B542C;
       --text-nav: #D3D5D9;
       --danger: #FF6B6B;
+      --bg-dim: 0.78;
     }
 
     * {
@@ -27,12 +28,32 @@
     }
 
     body {
-      background: var(--app-bg);
+      background: transparent;
       color: #fff;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+
+    /* Background Image & Dark Readability Overlay */
+    #bgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: var(--app-bg);
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+    #bgOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(9, 10, 13, var(--bg-dim));
+      backdrop-filter: blur(2px);
     }
 
     /* Header */
@@ -41,7 +62,7 @@
       padding: 14px 22px;
       display: flex;
       align-items: center;
-      border-bottom: 1px solid #1b1e24;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
       flex-shrink: 0;
       gap: 10px;
     }
@@ -77,11 +98,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     /* Main Layout */
-    .main {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-    }
+    .main { display: flex; flex: 1; min-height: 0; }
 
     /* Sidebar */
     aside {
@@ -93,6 +110,7 @@
       gap: 7px;
       flex-shrink: 0;
       overflow-y: auto;
+      border-right: 1px solid rgba(255,255,255,0.05);
     }
     .nav-item {
       display: flex;
@@ -108,13 +126,9 @@
       white-space: nowrap;
       font-size: 14px;
     }
-    .nav-item:hover { background: #1a1d24; }
+    .nav-item:hover { background: rgba(255,255,255,0.06); }
     .nav-item .icon { color: var(--muted); font-size: 17px; width: 22px; text-align: center; }
-    .nav-item.active {
-      background: var(--active-bg);
-      color: var(--active-text);
-      font-weight: 700;
-    }
+    .nav-item.active { background: var(--active-bg); color: var(--active-text); font-weight: 700; }
     .nav-item.active .icon { color: var(--accent); }
 
     .spacer { flex: 1; }
@@ -139,7 +153,7 @@
     .btn-ghost {
       background: var(--panel);
       color: #fff;
-      border: 1px solid #2d313c;
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 8px;
       padding: 8px 12px;
       font-size: 12px;
@@ -151,23 +165,14 @@
       white-space: nowrap;
     }
     .btn-ghost:hover { background: var(--panel-2); border-color: var(--accent); }
-    .btn-ghost.recording {
-      background: rgba(255, 75, 75, 0.2);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
+    .btn-ghost.recording { background: rgba(255,75,75,0.22); border-color: var(--danger); color: var(--danger); }
 
     /* Content */
-    .content {
-      flex: 1;
-      padding: 16px 22px;
-      overflow-y: auto;
-      min-width: 0;
-    }
+    .content { flex: 1; padding: 16px 22px; overflow-y: auto; min-width: 0; }
     .kicker { color: var(--muted); font-size: 12px; letter-spacing: 2px; margin-bottom: 6px; }
     h1 { font-size: 30px; font-weight: 700; margin-bottom: 6px; }
-    h2 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
-    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
 
     .section-top {
       display: flex;
@@ -175,11 +180,24 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
+    .section-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .nav-back-btn {
+      background: var(--panel);
+      border: 1px solid rgba(229,138,82,0.45);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-back-btn:hover { background: var(--panel-2); }
+
     .status-banner {
-      background: rgba(229,138,82,0.12);
-      border: 1px solid rgba(229,138,82,0.35);
+      background: rgba(229,138,82,0.16);
+      border: 1px solid rgba(229,138,82,0.4);
       color: #fff;
       padding: 10px 14px;
       border-radius: 10px;
@@ -188,32 +206,17 @@
       display: none;
     }
     .status-banner.show { display: block; }
-    .status-banner.error {
-      background: rgba(255,107,107,0.12);
-      border-color: rgba(255,107,107,0.45);
-      color: #ffd3d3;
-    }
+    .status-banner.error { background: rgba(255,107,107,0.16); border-color: rgba(255,107,107,0.45); color: #ffd3d3; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
     .tile {
       background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
       border-radius: 14px;
       padding: 16px;
       height: 140px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      display: flex; flex-direction: column; justify-content: space-between;
       cursor: pointer;
       transition: background 0.15s;
     }
@@ -222,21 +225,16 @@
     .tile-title { font-weight: 700; margin-bottom: 3px; }
     .tile-sub { color: var(--muted); font-size: 11px; }
 
-    .info-card {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 15px;
-    }
+    .info-card { background: var(--panel); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 15px; }
     .info-label { color: var(--muted); font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
     .info-val { font-size: 19px; font-weight: 700; word-break: break-word; }
 
     .banner {
       background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.06);
       border-radius: 14px;
       padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
+      display: flex; align-items: center; gap: 14px;
       cursor: pointer;
     }
     .banner:hover { background: var(--panel-2); }
@@ -245,7 +243,7 @@
     .search-box {
       width: 100%;
       background: var(--panel);
-      border: 1px solid #2b2f3a;
+      border: 1px solid rgba(255,255,255,0.12);
       color: #fff;
       padding: 11px 14px;
       border-radius: 10px;
@@ -254,66 +252,38 @@
     }
     .search-box:focus { outline: none; border-color: var(--accent); }
 
-    .cat-bar {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-    }
+    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
     .cat-bar::-webkit-scrollbar { height: 5px; }
     .cat-bar::-webkit-scrollbar-thumb { background: #2d313b; border-radius: 4px; }
     .cat-pill {
       background: var(--panel);
       color: var(--muted);
-      border: 1px solid #2b2f3a;
+      border: 1px solid rgba(255,255,255,0.12);
       border-radius: 20px;
       padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
     }
-    .cat-pill.active {
-      background: rgba(229, 138, 82, 0.2);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .cat-pill.active { background: rgba(229,138,82,0.25); border-color: var(--accent); color: #fff; }
 
-    .empty-box {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 26px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
+    .empty-box { background: var(--panel); border-radius: 12px; padding: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
     /* Large Movie & Series Poster Grid */
-    .poster-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 16px;
-    }
+    .poster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 16px; }
     .poster-card {
       background: var(--panel);
       border-radius: 14px;
       overflow: hidden;
       cursor: pointer;
-      border: 1px solid #22252d;
+      border: 1px solid rgba(255,255,255,0.08);
       transition: transform 0.16s, border-color 0.16s;
-      display: flex;
-      flex-direction: column;
+      display: flex; flex-direction: column;
     }
     .poster-card:hover { transform: translateY(-4px); border-color: var(--accent); }
     .poster-img-wrap {
-      position: relative;
-      aspect-ratio: 2 / 3;
+      position: relative; aspect-ratio: 2 / 3;
       background: linear-gradient(155deg, #1b1e27, #0c0e13);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .poster-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .poster-fallback { padding: 16px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
@@ -323,8 +293,7 @@
       position: absolute; top: 8px; right: 8px;
       background: rgba(0,0,0,0.68); border: none; color: var(--muted);
       width: 32px; height: 32px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 17px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
     }
     .star-badge.is-fav { color: var(--accent); }
     .play-overlay {
@@ -332,24 +301,19 @@
       background: var(--accent); color: #000;
       width: 34px; height: 34px; border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      font-weight: 900; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
     .poster-meta { padding: 11px 12px; }
     .poster-title { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .poster-cat { color: var(--muted); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Large Live TV Channel Grid */
-    .channel-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-      gap: 14px;
-    }
+    .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
     .channel-card {
       background: var(--panel);
       border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #22252d;
+      border: 1px solid rgba(255,255,255,0.08);
       cursor: pointer;
       transition: transform 0.15s, border-color 0.15s;
       display: flex; flex-direction: column;
@@ -357,17 +321,13 @@
     .channel-card:hover { transform: translateY(-3px); border-color: var(--accent); }
     .ch-banner {
       height: 115px;
-      background: linear-gradient(145deg, #12141a, #1d2029);
+      background: linear-gradient(145deg, rgba(18,20,26,0.92), rgba(29,32,41,0.92));
       display: flex; align-items: center; justify-content: center;
       padding: 14px; position: relative; overflow: hidden;
     }
     .ch-banner img { max-width: 82%; max-height: 82%; object-fit: contain; display: block; }
     .ch-fallback-icon { font-size: 36px; color: var(--accent); opacity: 0.85; }
-    .live-dot {
-      position: absolute; top: 10px; left: 10px;
-      background: rgba(229,138,82,0.18); color: var(--accent);
-      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px;
-    }
+    .live-dot { position: absolute; top: 10px; left: 10px; background: rgba(229,138,82,0.18); color: var(--accent); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
     .ch-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .ch-info { flex: 1; min-width: 0; }
     .ch-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -380,12 +340,12 @@
     .episode-row { background: var(--panel); border-radius: 10px; padding: 13px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
     .episode-row:hover { background: var(--panel-2); }
     .section-subhead { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin: 18px 0 10px; text-transform: uppercase; }
-    .setting-row { background: var(--panel); border-radius: 10px; padding: 16px 17px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
+    .setting-row { background: var(--panel); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px 17px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
     .setting-row:hover { background: var(--panel-2); }
     .setting-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
 
     /* Video Player + Side Channel Drawer */
-    .video-screen { flex: 1; display: flex; min-height: 0; }
+    .video-screen { flex: 1; display: flex; min-height: 0; background: rgba(9,10,13,0.92); }
     .player-main { flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
     .player-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
     .back-btn { background: none; border: none; color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px 4px 0; }
@@ -401,7 +361,7 @@
     .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
     .drawer-item { background: var(--panel); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent; }
     .drawer-item:hover { background: var(--panel-2); }
-    .drawer-item.playing { border-color: var(--accent); background: rgba(229,138,82,0.14); }
+    .drawer-item.playing { border-color: var(--accent); background: rgba(229,138,82,0.18); }
     .drawer-item img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; background: #101216; flex-shrink: 0; }
     .drawer-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -418,13 +378,13 @@
     .slot-empty-cta { position: absolute; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; padding: 14px; }
 
     /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal { background: var(--panel); border-radius: 16px; width: 100%; max-width: 460px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; overflow-y: auto; }
+    .modal { background: #17191E; border-radius: 16px; width: 100%; max-width: 460px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; overflow-y: auto; border: 1px solid #2a2d36; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
     .chip { padding: 7px 12px; border-radius: 8px; border: 1px solid #353944; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 12px; }
     .chip.selected { background: rgba(229,138,82,0.18); border-color: var(--accent); color: #fff; }
-    .field { width: 100%; background: var(--app-bg); border: 1px solid #353944; color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 14px; }
+    .field { width: 100%; background: #090A0D; border: 1px solid #353944; color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 14px; }
     .field:focus { outline: none; border-color: var(--accent); }
     textarea.field { min-height: 110px; resize: vertical; font-family: monospace; font-size: 12px; }
     .hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
@@ -439,7 +399,7 @@
     }
     @media (max-width: 768px) {
       .main { flex-direction: column; }
-      aside { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; }
+      aside { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
       aside .spacer { display: none; }
       .grid-3, .grid-4 { grid-template-columns: 1fr; }
       .poster-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
@@ -448,6 +408,9 @@
   </style>
 </head>
 <body>
+
+  <div id="bgLayer"></div>
+  <div id="bgOverlay"></div>
 
   <header>
     <div class="logo-box">▶</div>
@@ -500,12 +463,12 @@
 
       <div id="m3uUrlBox">
         <input class="field" id="m3uUrl" placeholder="M3U / M3U8 URL (https://...)" />
-        <div class="hint" style="margin-top:6px;">If a URL is blocked by browser CORS, download the .m3u file and use Local File or Paste Text.</div>
+        <div class="hint" style="margin-top:6px;">Saved locally after first download so it won't re-download unless you click Refresh.</div>
       </div>
 
       <div id="m3uFileBox" style="display:none;">
         <input class="field" type="file" id="m3uFile" />
-        <div class="hint" style="margin-top:6px;">Select any .m3u / .m3u8 / .txt playlist file from your device.</div>
+        <div class="hint" style="margin-top:6px;">Select any .m3u / .m3u8 / .txt file. Saved permanently inside your browser/device storage.</div>
       </div>
 
       <div id="m3uPasteBox" style="display:none;">
@@ -539,12 +502,64 @@
     const LS = {
       MODE: "xtreme_mode",
       M3U_URL: "xtreme_m3u_url",
-      M3U_TEXT: "xtreme_m3u_text",
       XTREAM: "xtreme_xtream_cfg",
       FAVS: "xtreme_favorites",
       FMT: "xtreme_live_format",
       PIN: "xtreme_parental_pin",
-      PROXY: "xtreme_cors_proxy"
+      PROXY: "xtreme_cors_proxy",
+      BG_DIM: "xtreme_bg_dim"
+    };
+
+    /* IndexedDB for Unlimited Local Caching of Channels & Wallpaper */
+    const CacheDB = {
+      dbPromise: null,
+      open() {
+        if (this.dbPromise) return this.dbPromise;
+        this.dbPromise = new Promise((resolve, reject) => {
+          if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
+          const req = indexedDB.open("xtreme_iptv_db", 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains("store")) db.createObjectStore("store");
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        return this.dbPromise;
+      },
+      async get(key) {
+        try {
+          const db = await this.open();
+          return await new Promise((resolve) => {
+            const tx = db.transaction("store", "readonly");
+            const req = tx.objectStore("store").get(key);
+            req.onsuccess = () => resolve(req.result ?? null);
+            req.onerror = () => resolve(null);
+          });
+        } catch (_) { return null; }
+      },
+      async set(key, value) {
+        try {
+          const db = await this.open();
+          return await new Promise((resolve) => {
+            const tx = db.transaction("store", "readwrite");
+            tx.objectStore("store").put(value, key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) { return false; }
+      },
+      async del(key) {
+        try {
+          const db = await this.open();
+          return await new Promise((resolve) => {
+            const tx = db.transaction("store", "readwrite");
+            tx.objectStore("store").delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        } catch (_) { return false; }
+      }
     };
 
     const navItems = [
@@ -572,6 +587,7 @@
       liveFormat: localStorage.getItem(LS.FMT) || "m3u8",
       pin: localStorage.getItem(LS.PIN) || "",
       corsProxy: localStorage.getItem(LS.PROXY) || "",
+      bgDim: localStorage.getItem(LS.BG_DIM) || "0.78",
       pinUnlocked: false,
       xtreamConfig: JSON.parse(localStorage.getItem(LS.XTREAM) || "null"),
       selectedSeries: null,
@@ -579,6 +595,7 @@
       selectedSeason: "All",
       search: "",
       category: "All",
+      savedScrollTop: 0,
       modalMode: "M3U URL",
       hls: null,
       currentStreamUrl: "",
@@ -597,6 +614,7 @@
       ]
     };
 
+    const bgLayer = document.getElementById("bgLayer");
     const sidebar = document.getElementById("sidebar");
     const contentArea = document.getElementById("contentArea");
     const mainLayout = document.getElementById("mainLayout");
@@ -612,9 +630,27 @@
     const dialogModal = document.getElementById("dialogModal");
     const recordBtn = document.getElementById("recordBtn");
 
+    function applyBackground(dataUrl) {
+      document.documentElement.style.setProperty("--bg-dim", state.bgDim);
+      bgLayer.style.backgroundImage = dataUrl ? `url('${dataUrl}')` : "url('bg.jpg')";
+    }
+
     function setLoading(flag) { loadingSpinner.classList.toggle("active", flag); }
     function saveSafe(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
     function saveFavorites() { saveSafe(LS.FAVS, JSON.stringify([...state.favorites])); }
+
+    async function saveCatalogToCache() {
+      await CacheDB.set("catalog", {
+        live: state.live,
+        movies: state.movies,
+        series: state.series,
+        expDateText: state.expDateText,
+        maxConnections: state.maxConnections,
+        accountStatus: state.accountStatus,
+        xtreamConfig: state.xtreamConfig,
+        savedAt: Date.now()
+      });
+    }
 
     function setStatus(msg, isError = false, showBanner = true) {
       state.status = msg;
@@ -654,6 +690,15 @@
       });
     }
 
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("Could not read image"));
+        reader.readAsDataURL(file);
+      });
+    }
+
     async function copyToClipboard(text) {
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -662,15 +707,58 @@
         }
       } catch (_) {}
       const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand("copy"); } catch (_) {}
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
       ta.remove();
       return ok;
+    }
+
+    /* History / Hardware Back Button Handling */
+    let ignoringPop = false;
+    function pushNavState(tag) {
+      try { history.pushState({ tag }, ""); } catch (_) {}
+    }
+
+    window.addEventListener("popstate", () => {
+      if (ignoringPop) { ignoringPop = false; return; }
+      if (addModal.classList.contains("open")) { closeAddModal(); return; }
+      if (dialogModal.classList.contains("open")) { closeDialog(); return; }
+
+      if (videoScreen.style.display !== "none") {
+        closePlayerView(true);
+        return;
+      }
+      if (state.section === "Series" && state.selectedSeries) {
+        state.selectedSeries = null;
+        render();
+        return;
+      }
+      if (state.category !== "All") {
+        state.category = "All";
+        render();
+        return;
+      }
+      if (state.section !== "Home") {
+        state.section = "Home";
+        state.search = "";
+        render();
+        return;
+      }
+    });
+
+    function goBackStep() {
+      if (state.section === "Series" && state.selectedSeries) {
+        state.selectedSeries = null;
+        render();
+      } else if (state.category !== "All") {
+        state.category = "All";
+        render();
+      } else if (state.section !== "Home") {
+        state.section = "Home";
+        state.search = "";
+        render();
+      }
     }
 
     /* Sidebar */
@@ -680,8 +768,7 @@
         const div = document.createElement("div");
         div.className = "nav-item" + (state.section === item.id ? " active" : "");
         const iconSpan = document.createElement("span");
-        iconSpan.className = "icon";
-        iconSpan.textContent = item.icon;
+        iconSpan.className = "icon"; iconSpan.textContent = item.icon;
         const labelSpan = document.createElement("span");
         labelSpan.textContent = item.id;
         div.append(iconSpan, labelSpan);
@@ -689,8 +776,7 @@
         sidebar.appendChild(div);
       });
 
-      const spacer = document.createElement("div");
-      spacer.className = "spacer";
+      const spacer = document.createElement("div"); spacer.className = "spacer";
       sidebar.appendChild(spacer);
 
       const addBtn = document.createElement("button");
@@ -706,6 +792,7 @@
           destroyMultiPlayers();
           state.section = "Settings";
           state.selectedSeries = null;
+          pushNavState("section");
           render();
         });
         return;
@@ -717,10 +804,11 @@
       state.selectedSeries = null;
       state.search = "";
       state.category = "All";
+      if (section !== "Home") pushNavState("section");
       render();
     }
 
-    /* Refresh Playlist */
+    /* Refresh Playlist (Explicit network update) */
     async function refreshPlaylist() {
       const mode = localStorage.getItem(LS.MODE);
       if (mode === "M3U_URL") {
@@ -729,12 +817,10 @@
       } else if (mode === "XTREAM" && state.xtreamConfig) {
         await loadXtream(state.xtreamConfig);
         return;
-      } else if (mode === "M3U_FILE") {
-        const txt = localStorage.getItem(LS.M3U_TEXT);
-        if (txt) {
-          applyM3uText(txt, "Refreshed saved local playlist");
-          return;
-        }
+      } else if (state.live.length + state.movies.length + state.series.length > 0) {
+        setStatus("Saved local playlist is already up to date in device storage.", false, true);
+        render();
+        return;
       }
       setStatus("No remote playlist saved to refresh. Add a playlist first.", true, true);
       render();
@@ -782,8 +868,7 @@
         { title: "MOVIES", sub: "Explore your movies", sym: "▶", target: "Movies" },
         { title: "TV SERIES", sub: "Seasons & episodes", sym: "▤", target: "Series" }
       ].forEach(t => {
-        const tile = document.createElement("div");
-        tile.className = "tile";
+        const tile = document.createElement("div"); tile.className = "tile";
         tile.innerHTML = `<div class="tile-symbol">${t.sym}</div><div><div class="tile-title">${t.title}</div><div class="tile-sub">${t.sub}</div></div>`;
         tile.onclick = () => navigateTo(t.target);
         tilesGrid.appendChild(tile);
@@ -796,8 +881,7 @@
         { label: "CONNECTIONS", val: state.maxConnections },
         { label: "PLAYER", val: "READY" }
       ].forEach(c => {
-        const card = document.createElement("div");
-        card.className = "info-card";
+        const card = document.createElement("div"); card.className = "info-card";
         const lbl = document.createElement("div"); lbl.className = "info-label"; lbl.textContent = c.label;
         const val = document.createElement("div"); val.className = "info-val"; val.textContent = c.val;
         card.append(lbl, val);
@@ -821,11 +905,8 @@
 
     /* Poster & Channel Cards */
     function createPosterCard(item) {
-      const card = document.createElement("div");
-      card.className = "poster-card";
-
-      const imgWrap = document.createElement("div");
-      imgWrap.className = "poster-img-wrap";
+      const card = document.createElement("div"); card.className = "poster-card";
+      const imgWrap = document.createElement("div"); imgWrap.className = "poster-img-wrap";
 
       const buildFallback = () => {
         imgWrap.querySelectorAll("img, .poster-fallback").forEach(el => el.remove());
@@ -851,7 +932,6 @@
       const playBadge = document.createElement("div");
       playBadge.className = "play-overlay";
       playBadge.textContent = (item.type === "SERIES" && item.seriesId) ? "▤" : "▶";
-
       imgWrap.append(starBtn, playBadge);
 
       const meta = document.createElement("div"); meta.className = "poster-meta";
@@ -868,9 +948,7 @@
     }
 
     function createChannelCard(item) {
-      const card = document.createElement("div");
-      card.className = "channel-card";
-
+      const card = document.createElement("div"); card.className = "channel-card";
       const banner = document.createElement("div"); banner.className = "ch-banner";
       const liveDot = document.createElement("span"); liveDot.className = "live-dot"; liveDot.textContent = "● LIVE";
       banner.appendChild(liveDot);
@@ -914,23 +992,24 @@
     }
 
     function renderMediaSection(title, subtitle, items, emptyMsg, layoutType) {
-      const top = document.createElement("div");
-      top.className = "section-top";
-      const left = document.createElement("div");
-      const h = document.createElement("h2"); h.textContent = title;
+      const top = document.createElement("div"); top.className = "section-top";
+      const left = document.createElement("div"); left.className = "section-left";
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "nav-back-btn";
+      backBtn.textContent = state.category !== "All" ? "← Back to Categories" : "← Back";
+      backBtn.onclick = goBackStep;
+
+      const titleWrap = document.createElement("div");
+      const h = document.createElement("h2"); h.textContent = state.category !== "All" ? `${title} • ${state.category}` : title;
       const sub = document.createElement("div"); sub.className = "subtitle"; sub.style.marginBottom = "0"; sub.textContent = subtitle;
-      left.append(h, sub);
+      titleWrap.append(h, sub);
+      left.append(backBtn, titleWrap);
 
       const actions = document.createElement("div");
       actions.style.display = "flex"; actions.style.gap = "8px";
-      const refBtn = document.createElement("button");
-      refBtn.className = "btn-ghost";
-      refBtn.textContent = "↻ Refresh";
-      refBtn.onclick = refreshPlaylist;
-      const addBtn = document.createElement("button");
-      addBtn.className = "btn-ghost";
-      addBtn.textContent = "+ Add Playlist";
-      addBtn.onclick = openAddModal;
+      const refBtn = document.createElement("button"); refBtn.className = "btn-ghost"; refBtn.textContent = "↻ Refresh"; refBtn.onclick = refreshPlaylist;
+      const addBtn = document.createElement("button"); addBtn.className = "btn-ghost"; addBtn.textContent = "+ Add Playlist"; addBtn.onclick = openAddModal;
       actions.append(refBtn, addBtn);
 
       top.append(left, actions);
@@ -959,7 +1038,11 @@
           const pill = document.createElement("button");
           pill.className = "cat-pill" + (state.category === cat ? " active" : "");
           pill.textContent = cat;
-          pill.onclick = () => { state.category = cat; render(); };
+          pill.onclick = () => {
+            if (cat !== "All" && state.category === "All") pushNavState("category");
+            state.category = cat;
+            render();
+          };
           catBar.appendChild(pill);
         });
         contentArea.appendChild(catBar);
@@ -1018,6 +1101,7 @@
       state.selectedSeries = seriesItem;
       state.seriesEpisodes = [];
       state.selectedSeason = "All";
+      pushNavState("series_ep");
       render();
       setLoading(true);
       try {
@@ -1033,10 +1117,10 @@
 
     function renderSeriesEpisodes() {
       const backBtn = document.createElement("button");
-      backBtn.className = "back-btn"; backBtn.textContent = "← Back to Series";
+      backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back to Series";
       backBtn.onclick = () => { state.selectedSeries = null; render(); };
 
-      const h = document.createElement("h2"); h.textContent = state.selectedSeries.name;
+      const h = document.createElement("h2"); h.style.marginTop = "10px"; h.textContent = state.selectedSeries.name;
       contentArea.append(backBtn, h);
 
       if (state.seriesEpisodes.length === 0) {
@@ -1081,32 +1165,26 @@
 
     function renderMultiScreen() {
       const hdr = document.createElement("div"); hdr.className = "multi-header";
-      const left = document.createElement("div");
+      const left = document.createElement("div"); left.className = "section-left";
+      const backBtn = document.createElement("button"); backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back"; backBtn.onclick = goBackStep;
+      const titleBox = document.createElement("div");
       const h = document.createElement("h2"); h.textContent = "MULTI-SCREEN (4X)";
       const sub = document.createElement("div"); sub.className = "subtitle"; sub.style.marginBottom = "0";
       sub.textContent = state.maxConnections === "1"
         ? "Warning: Your subscription allows 1 connection; playing 4 streams at once may disconnect."
         : "Watch up to 4 live channels or videos simultaneously.";
-      left.append(h, sub);
+      titleBox.append(h, sub);
+      left.append(backBtn, titleBox);
 
       const clearAllBtn = document.createElement("button");
-      clearAllBtn.className = "btn-ghost";
-      clearAllBtn.textContent = "✕ Clear All Screens";
-      clearAllBtn.onclick = () => {
-        destroyMultiPlayers();
-        state.multiSlots.forEach(s => { s.item = null; });
-        render();
-      };
+      clearAllBtn.className = "btn-ghost"; clearAllBtn.textContent = "✕ Clear All Screens";
+      clearAllBtn.onclick = () => { destroyMultiPlayers(); state.multiSlots.forEach(s => { s.item = null; }); render(); };
       hdr.append(left, clearAllBtn);
       contentArea.appendChild(hdr);
 
-      const grid = document.createElement("div");
-      grid.className = "multi-grid";
-
+      const grid = document.createElement("div"); grid.className = "multi-grid";
       state.multiSlots.forEach((slot, idx) => {
-        const box = document.createElement("div");
-        box.className = "multi-slot";
-
+        const box = document.createElement("div"); box.className = "multi-slot";
         const bar = document.createElement("div"); bar.className = "slot-bar";
         const title = document.createElement("div"); title.className = "slot-title";
         title.textContent = slot.item ? `${idx + 1}. ${slot.item.name}` : `Screen ${idx + 1} (Empty)`;
@@ -1120,50 +1198,28 @@
         const clearBtn = document.createElement("button"); clearBtn.className = "slot-btn"; clearBtn.textContent = "✕";
         clearBtn.onclick = () => {
           if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
-          slot.item = null;
-          render();
+          slot.item = null; render();
         };
 
         bar.append(title, pickBtn, muteBtn, clearBtn);
-
-        const vWrap = document.createElement("div");
-        vWrap.className = "slot-video-wrap";
+        const vWrap = document.createElement("div"); vWrap.className = "slot-video-wrap";
 
         if (slot.item) {
           const vid = document.createElement("video");
           vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.muted = slot.muted;
-
-          muteBtn.onclick = () => {
-            slot.muted = !slot.muted;
-            vid.muted = slot.muted;
-            muteBtn.textContent = slot.muted ? "🔇" : "🔊";
-          };
-
-          vWrap.appendChild(vid);
-          box.append(bar, vWrap);
-          grid.appendChild(box);
+          muteBtn.onclick = () => { slot.muted = !slot.muted; vid.muted = slot.muted; muteBtn.textContent = slot.muted ? "🔇" : "🔊"; };
+          vWrap.appendChild(vid); box.append(bar, vWrap); grid.appendChild(box);
 
           if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
-          const url = slot.item.url;
-          const lower = url.toLowerCase();
+          const url = slot.item.url, lower = url.toLowerCase();
           if (window.Hls && Hls.isSupported() && (lower.includes(".m3u8") || lower.includes("/live/"))) {
-            const hls = new Hls();
-            hls.loadSource(url);
-            hls.attachMedia(vid);
-            slot.hls = hls;
-          } else {
-            vid.src = url;
-          }
+            const hls = new Hls(); hls.loadSource(url); hls.attachMedia(vid); slot.hls = hls;
+          } else vid.src = url;
         } else {
-          muteBtn.style.display = "none";
-          clearBtn.style.display = "none";
-          const cta = document.createElement("div");
-          cta.className = "slot-empty-cta";
-          cta.textContent = "+ Click to choose channel";
+          muteBtn.style.display = "none"; clearBtn.style.display = "none";
+          const cta = document.createElement("div"); cta.className = "slot-empty-cta"; cta.textContent = "+ Click to choose channel";
           cta.onclick = () => openSlotPicker(idx);
-          vWrap.appendChild(cta);
-          box.append(bar, vWrap);
-          grid.appendChild(box);
+          vWrap.appendChild(cta); box.append(bar, vWrap); grid.appendChild(box);
         }
       });
 
@@ -1183,8 +1239,7 @@
         return;
       }
 
-      const search = document.createElement("input");
-      search.className = "field"; search.placeholder = "Search channels…";
+      const search = document.createElement("input"); search.className = "field"; search.placeholder = "Search channels…";
       const list = document.createElement("div");
       list.style.maxHeight = "320px"; list.style.overflowY = "auto";
       list.style.display = "flex"; list.style.flexDirection = "column"; list.style.gap = "6px";
@@ -1199,33 +1254,34 @@
           row.onclick = () => {
             if (state.multiSlots[slotIndex].hls) { state.multiSlots[slotIndex].hls.destroy(); state.multiSlots[slotIndex].hls = null; }
             state.multiSlots[slotIndex].item = item;
-            closeDialog();
-            render();
+            closeDialog(); render();
           };
           list.appendChild(row);
         });
       };
-
-      search.oninput = (e) => populate(e.target.value);
-      populate("");
+      search.oninput = (e) => populate(e.target.value); populate("");
       wrap.append(search, list);
       openDialog(`Select Channel for Screen ${slotIndex + 1}`, wrap, [{ label: "CANCEL", onClick: closeDialog }]);
     }
 
     /* Settings */
     function renderSettings() {
+      const top = document.createElement("div"); top.className = "section-left"; top.style.marginBottom = "12px";
+      const backBtn = document.createElement("button"); backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back"; backBtn.onclick = goBackStep;
       const h = document.createElement("h2"); h.textContent = "SETTINGS";
+      top.append(backBtn, h);
       const sub = document.createElement("div"); sub.className = "subtitle";
       sub.textContent = state.accountStatus || "Customize your player experience.";
-      contentArea.append(h, sub);
+      contentArea.append(top, sub);
 
       const items = [
         { title: "Playlist Manager", sub: "Add or switch playlist", fn: openAddModal },
-        { title: "Refresh Playlist", sub: "Reload channels from current source", fn: refreshPlaylist },
+        { title: "Refresh Playlist", sub: "Reload channels from internet source", fn: refreshPlaylist },
+        { title: "Background Wallpaper", sub: "Choose background photo & darkness", fn: openWallpaperDialog },
         { title: "Player & Proxy Settings", sub: `Live format: .${state.liveFormat}${state.corsProxy ? " • Proxy active" : ""}`, fn: openPlayerSettingsDialog },
         { title: "Parental Control", sub: state.pin ? "PIN active" : "Not set", fn: openPinSetupDialog },
-        { title: "Clear Saved Playlist", sub: "Remove stored playlist & login", fn: clearSavedPlaylist },
-        { title: "About XTREME IPTV PRO", sub: "Web Player v2.1.0", fn: openAboutDialog }
+        { title: "Clear Saved Playlist", sub: "Remove cached channels & login", fn: clearSavedPlaylist },
+        { title: "About XTREME IPTV PRO", sub: "Web Player v2.2.0", fn: openAboutDialog }
       ];
 
       items.forEach(it => {
@@ -1241,26 +1297,35 @@
       });
     }
 
-    /* Single Video Player */
+    /* Single Video Player & Side Drawer */
     function renderPlayerDrawer() {
       drawerList.innerHTML = "";
-      const pool = [...state.live, ...state.movies];
+      // Show channels from current selected bouquet first!
+      const sourceList = state.section === "Movies" ? state.movies
+        : state.section === "Favorites" ? [...state.live, ...state.movies].filter(i => state.favorites.has(i.id))
+        : state.live.length > 0 ? state.live : state.movies;
+
+      const bouquetFiltered = state.category !== "All"
+        ? sourceList.filter(i => i.category === state.category)
+        : sourceList;
+
       const q = state.drawerSearch.trim().toLowerCase();
-      pool.filter(i => !q || i.name.toLowerCase().includes(q)).slice(0, 200).forEach(item => {
-        const row = document.createElement("div");
-        row.className = "drawer-item" + (item.url === state.currentStreamUrl ? " playing" : "");
-        if (item.logo && /^https?:\/\//i.test(item.logo)) {
-          const img = document.createElement("img"); img.loading = "lazy"; img.src = item.logo;
-          img.onerror = () => img.remove();
-          row.appendChild(img);
-        }
-        const name = document.createElement("div");
-        name.className = "drawer-item-name";
-        name.textContent = item.name;
-        row.appendChild(name);
-        row.onclick = () => playStream(item.name, item.url);
-        drawerList.appendChild(row);
-      });
+      (bouquetFiltered.length > 0 ? bouquetFiltered : sourceList)
+        .filter(i => !q || i.name.toLowerCase().includes(q))
+        .slice(0, 200)
+        .forEach(item => {
+          const row = document.createElement("div");
+          row.className = "drawer-item" + (item.url === state.currentStreamUrl ? " playing" : "");
+          if (item.logo && /^https?:\/\//i.test(item.logo)) {
+            const img = document.createElement("img"); img.loading = "lazy"; img.src = item.logo;
+            img.onerror = () => img.remove();
+            row.appendChild(img);
+          }
+          const name = document.createElement("div"); name.className = "drawer-item-name"; name.textContent = item.name;
+          row.appendChild(name);
+          row.onclick = () => playStream(item.name, item.url, true);
+          drawerList.appendChild(row);
+        });
     }
 
     drawerSearchInput.oninput = (e) => { state.drawerSearch = e.target.value; renderPlayerDrawer(); };
@@ -1295,8 +1360,7 @@
       if (state.mediaRecorder && state.mediaRecorder.state === "recording") { stopRecording(); return; }
       const getStream = videoPlayer.captureStream || videoPlayer.mozCaptureStream;
       if (!getStream) {
-        videoStatus.className = "err-text";
-        videoStatus.textContent = "Your browser does not support video stream recording (captureStream).";
+        videoStatus.className = "err-text"; videoStatus.textContent = "Your browser does not support video stream recording (captureStream).";
         return;
       }
       try {
@@ -1334,9 +1398,13 @@
       }
     };
 
-    function playStream(title, url) {
+    function playStream(title, url, isSwitchingInsidePlayer = false) {
       destroyMultiPlayers();
       stopRecording();
+      if (!isSwitchingInsidePlayer) {
+        state.savedScrollTop = contentArea.scrollTop;
+        pushNavState("player");
+      }
       state.currentStreamUrl = url;
       state.currentStreamName = title;
 
@@ -1372,14 +1440,22 @@
       }
     }
 
-    document.getElementById("backBtn").onclick = () => {
+    function closePlayerView(fromPop = false) {
       stopRecording();
       if (state.hls) { state.hls.destroy(); state.hls = null; }
       videoPlayer.pause();
       videoPlayer.removeAttribute("src");
       videoScreen.style.display = "none";
       mainLayout.style.display = "flex";
-    };
+      // Restores the exact selected category (الباقة) & scroll position!
+      contentArea.scrollTop = state.savedScrollTop || 0;
+      if (!fromPop && history.state && history.state.tag === "player") {
+        ignoringPop = true;
+        try { history.back(); } catch (_) { ignoringPop = false; }
+      }
+    }
+
+    document.getElementById("backBtn").onclick = () => closePlayerView(false);
 
     /* Robust M3U Parser */
     function parseM3u(text) {
@@ -1429,7 +1505,7 @@
       return { live, movies, series };
     }
 
-    function applyM3uText(text, labelPrefix = "Loaded") {
+    async function applyM3uText(text, labelPrefix = "Loaded") {
       const parsed = parseM3u(text);
       const total = parsed.live.length + parsed.movies.length + parsed.series.length;
       if (total === 0) {
@@ -1443,8 +1519,10 @@
       state.xtreamConfig = null;
       state.expDateText = "M3U";
       state.maxConnections = "—";
-      state.accountStatus = "M3U Playlist Loaded";
-      setStatus(`${labelPrefix}: ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`, false, true);
+      state.accountStatus = "M3U Playlist Loaded (Saved Locally)";
+      setStatus(`${labelPrefix} & saved locally: ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`, false, true);
+
+      await saveCatalogToCache();
 
       if (parsed.live.length > 0) state.section = "Live TV";
       else if (parsed.movies.length > 0) state.section = "Movies";
@@ -1452,6 +1530,7 @@
 
       state.search = "";
       state.category = "All";
+      pushNavState("section");
       render();
       return true;
     }
@@ -1559,10 +1638,9 @@
       render();
       try {
         const text = await fetchText(url);
-        if (applyM3uText(text, "Loaded from URL")) {
+        if (await applyM3uText(text, "Loaded from URL")) {
           saveSafe(LS.MODE, "M3U_URL");
           saveSafe(LS.M3U_URL, url);
-          localStorage.removeItem(LS.M3U_TEXT);
         }
       } catch (err) {
         setStatus("Could not load URL in browser (CORS or network error). Download the .m3u file and use Local File or Paste Text.", true, true);
@@ -1582,11 +1660,15 @@
         state.expDateText = res.expDateText;
         state.maxConnections = res.maxConnections;
         state.xtreamConfig = cfg;
-        setStatus(`Connected • Exp: ${res.expDateText} • ${res.live.length} Live, ${res.movies.length} Movies, ${res.series.length} Series`, false, true);
+        setStatus(`Connected & saved locally • Exp: ${res.expDateText} • ${res.live.length} Live, ${res.movies.length} Movies, ${res.series.length} Series`, false, true);
         saveSafe(LS.MODE, "XTREAM"); saveSafe(LS.XTREAM, JSON.stringify(cfg));
+        await saveCatalogToCache();
+
         if (res.live.length > 0) state.section = "Live TV";
         else if (res.movies.length > 0) state.section = "Movies";
         else if (res.series.length > 0) state.section = "Series";
+        state.category = "All";
+        pushNavState("section");
       } catch (err) {
         setStatus("Xtream connection failed: " + err.message + " (note: browser CORS may block direct HTTP servers).", true, true);
       }
@@ -1594,13 +1676,15 @@
       render();
     }
 
-    function clearSavedPlaylist() {
+    async function clearSavedPlaylist() {
       destroyMultiPlayers();
-      [LS.MODE, LS.M3U_URL, LS.M3U_TEXT, LS.XTREAM].forEach(k => localStorage.removeItem(k));
+      [LS.MODE, LS.M3U_URL, LS.XTREAM].forEach(k => localStorage.removeItem(k));
+      await CacheDB.del("catalog");
       state.live = []; state.movies = []; state.series = [];
       state.xtreamConfig = null; state.accountStatus = "";
       state.expDateText = "—"; state.maxConnections = "—";
-      setStatus("Playlist cleared. Add a new playlist to get started.", false, true);
+      state.category = "All";
+      setStatus("Saved channels cleared. Add a new playlist to get started.", false, true);
       render();
     }
 
@@ -1638,9 +1722,8 @@
         setLoading(true);
         try {
           const text = await readFileAsText(file);
-          if (applyM3uText(text, `Loaded (${file.name})`) && text.length < 2_500_000) {
+          if (await applyM3uText(text, `Loaded (${file.name})`)) {
             saveSafe(LS.MODE, "M3U_FILE");
-            saveSafe(LS.M3U_TEXT, text);
           }
         } catch (err) {
           setStatus("Could not read file: " + err.message, true, true);
@@ -1651,9 +1734,8 @@
         const text = document.getElementById("m3uPaste").value.trim();
         if (!text) { alert("Please paste your M3U playlist text"); return; }
         closeAddModal();
-        if (applyM3uText(text, "Loaded from text") && text.length < 2_500_000) {
+        if (await applyM3uText(text, "Loaded from text")) {
           saveSafe(LS.MODE, "M3U_FILE");
-          saveSafe(LS.M3U_TEXT, text);
         }
       } else {
         const server = document.getElementById("xtServer").value.trim();
@@ -1667,7 +1749,7 @@
       }
     };
 
-    /* Dialog Helper */
+    /* Dialog Helpers */
     function openDialog(title, bodyEl, buttons) {
       document.getElementById("dialogTitle").textContent = title;
       const body = document.getElementById("dialogBody");
@@ -1686,6 +1768,66 @@
     }
     function closeDialog() { dialogModal.classList.remove("open"); }
     dialogModal.onclick = (e) => { if (e.target === dialogModal) closeDialog(); };
+
+    function openWallpaperDialog() {
+      const wrap = document.createElement("div");
+      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "10px";
+
+      const lbl1 = document.createElement("div"); lbl1.className = "hint";
+      lbl1.textContent = "Choose a photo from your device (saved permanently) or place 'bg.jpg' next to index.html:";
+      const fileIn = document.createElement("input");
+      fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.className = "field";
+
+      const lbl2 = document.createElement("div"); lbl2.className = "hint"; lbl2.textContent = "Overlay Darkness (for text readability):";
+      const chips = document.createElement("div"); chips.className = "chips";
+      let chosenDim = state.bgDim;
+      [
+        { v: "0.55", label: "Bright Photo" },
+        { v: "0.78", label: "Balanced" },
+        { v: "0.90", label: "Dark" }
+      ].forEach(opt => {
+        const c = document.createElement("button");
+        c.className = "chip" + (chosenDim === opt.v ? " selected" : "");
+        c.textContent = opt.label;
+        c.onclick = () => {
+          chosenDim = opt.v;
+          chips.querySelectorAll(".chip").forEach(x => x.classList.remove("selected"));
+          c.classList.add("selected");
+        };
+        chips.appendChild(c);
+      });
+
+      wrap.append(lbl1, fileIn, lbl2, chips);
+      openDialog("Background Wallpaper", wrap, [
+        {
+          label: "RESET DEFAULT",
+          onClick: async () => {
+            await CacheDB.del("bg_image");
+            state.bgDim = "0.78";
+            saveSafe(LS.BG_DIM, "0.78");
+            applyBackground(null);
+            closeDialog();
+          }
+        },
+        { label: "CANCEL", onClick: closeDialog },
+        {
+          label: "SAVE", accent: true,
+          onClick: async () => {
+            state.bgDim = chosenDim;
+            saveSafe(LS.BG_DIM, chosenDim);
+            if (fileIn.files && fileIn.files[0]) {
+              const dataUrl = await readFileAsDataUrl(fileIn.files[0]);
+              await CacheDB.set("bg_image", dataUrl);
+              applyBackground(dataUrl);
+            } else {
+              const existing = await CacheDB.get("bg_image");
+              applyBackground(existing);
+            }
+            closeDialog();
+          }
+        }
+      ]);
+    }
 
     function openPlayerSettingsDialog() {
       const wrap = document.createElement("div");
@@ -1762,9 +1904,8 @@
         {
           label: "UNLOCK", accent: true,
           onClick: () => {
-            if (input.value === state.pin) {
-              state.pinUnlocked = true; closeDialog(); onSuccess();
-            } else err.textContent = "Incorrect PIN";
+            if (input.value === state.pin) { state.pinUnlocked = true; closeDialog(); onSuccess(); }
+            else err.textContent = "Incorrect PIN";
           }
         }
       ]);
@@ -1772,23 +1913,30 @@
 
     function openAboutDialog() {
       const p = document.createElement("div"); p.className = "hint";
-      p.textContent = "XTREME IPTV PRO (HTML5 Web Edition v2.1.0)\nLarge Posters, Refresh Button, 4-Screen Multi-View, Channel Drawer, Copy/External VLC Link, Stream Recording & Xtream Expiry Info.";
+      p.textContent = "XTREME IPTV PRO (Web Edition v2.2.0)\nOffline IndexedDB Channel Cache, Back Button History & Category Memory, Custom Wallpaper, 4-Screen Multi-View & Stream Recording.";
       openDialog("About XTREME IPTV PRO", p, [{ label: "OK", accent: true, onClick: closeDialog }]);
     }
 
-    /* Auto-Restore */
+    /* Init: Load Wallpaper & Saved Channels from Local Cache (NO re-download) */
     (async function init() {
-      render();
-      const mode = localStorage.getItem(LS.MODE);
-      if (mode === "M3U_URL") {
-        const url = localStorage.getItem(LS.M3U_URL);
-        if (url) await loadM3uUrl(url);
-      } else if (mode === "M3U_FILE") {
-        const txt = localStorage.getItem(LS.M3U_TEXT);
-        if (txt) applyM3uText(txt, "Loaded saved playlist");
-      } else if (mode === "XTREAM" && state.xtreamConfig) {
-        await loadXtream(state.xtreamConfig);
+      const savedBg = await CacheDB.get("bg_image");
+      applyBackground(savedBg);
+
+      const cached = await CacheDB.get("catalog");
+      if (cached && ((cached.live?.length || 0) + (cached.movies?.length || 0) + (cached.series?.length || 0) > 0)) {
+        state.live = cached.live || [];
+        state.movies = cached.movies || [];
+        state.series = cached.series || [];
+        state.expDateText = cached.expDateText || "—";
+        state.maxConnections = cached.maxConnections || "—";
+        state.accountStatus = cached.accountStatus || "Loaded from local cache";
+        if (cached.xtreamConfig) state.xtreamConfig = cached.xtreamConfig;
+        setStatus(`Loaded from local storage (No re-download): ${state.live.length} Live, ${state.movies.length} Movies, ${state.series.length} Series`, false, false);
+        render();
+        return;
       }
+
+      render();
     })();
   </script>
 </body>
