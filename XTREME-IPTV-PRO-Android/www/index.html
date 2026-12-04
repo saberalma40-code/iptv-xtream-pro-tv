@@ -38,11 +38,12 @@
     /* Header */
     header {
       background: var(--header-bg);
-      padding: 16px 22px;
+      padding: 14px 22px;
       display: flex;
       align-items: center;
       border-bottom: 1px solid #1b1e24;
       flex-shrink: 0;
+      gap: 10px;
     }
     .logo-box {
       width: 36px; height: 36px;
@@ -50,7 +51,7 @@
       border-radius: 9px;
       display: flex; align-items: center; justify-content: center;
       color: #000; font-weight: 900; font-size: 18px;
-      margin-right: 12px;
+      flex-shrink: 0;
     }
     .brand { font-size: 20px; font-weight: 900; letter-spacing: 0.4px; }
     .brand span { color: var(--accent); font-weight: 700; }
@@ -58,11 +59,11 @@
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       color: var(--muted);
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 1.5px;
     }
     .spinner {
       width: 16px; height: 16px;
@@ -147,6 +148,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .btn-ghost:hover { background: var(--panel-2); border-color: var(--accent); }
     .btn-ghost.recording {
@@ -166,6 +168,31 @@
     h1 { font-size: 30px; font-weight: 700; margin-bottom: 6px; }
     h2 { font-size: 26px; font-weight: 700; margin-bottom: 4px; }
     .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+
+    .section-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .status-banner {
+      background: rgba(229,138,82,0.12);
+      border: 1px solid rgba(229,138,82,0.35);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .status-banner.show { display: block; }
+    .status-banner.error {
+      background: rgba(255,107,107,0.12);
+      border-color: rgba(255,107,107,0.45);
+      color: #ffd3d3;
+    }
 
     .grid-3 {
       display: grid;
@@ -358,174 +385,48 @@
     .setting-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
 
     /* Video Player + Side Channel Drawer */
-    .video-screen {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-    }
-    .player-main {
-      flex: 1;
-      padding: 14px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-width: 0;
-      min-height: 0;
-    }
-    .player-topbar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .back-btn {
-      background: none; border: none; color: var(--accent);
-      font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px 4px 0;
-    }
+    .video-screen { flex: 1; display: flex; min-height: 0; }
+    .player-main { flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+    .player-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .back-btn { background: none; border: none; color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px 4px 0; }
     .player-title { font-size: 18px; font-weight: 700; flex: 1; min-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    video.main-video {
-      width: 100%;
-      flex: 1;
-      min-height: 220px;
-      background: #000;
-      border-radius: 12px;
-    }
+    video.main-video { width: 100%; flex: 1; min-height: 220px; background: #000; border-radius: 12px; }
     .err-text { color: var(--danger); font-size: 12px; }
     .ok-text { color: var(--accent); font-size: 12px; }
 
     /* Player Channel Drawer */
-    .player-drawer {
-      width: 300px;
-      background: var(--header-bg);
-      border-left: 1px solid #1e2129;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      gap: 10px;
-      flex-shrink: 0;
-    }
+    .player-drawer { width: 300px; background: var(--header-bg); border-left: 1px solid #1e2129; display: flex; flex-direction: column; padding: 12px; gap: 10px; flex-shrink: 0; }
     .player-drawer.hidden { display: none; }
-    .drawer-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .drawer-item {
-      background: var(--panel);
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
+    .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .drawer-item { background: var(--panel); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent; }
     .drawer-item:hover { background: var(--panel-2); }
     .drawer-item.playing { border-color: var(--accent); background: rgba(229,138,82,0.14); }
     .drawer-item img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; background: #101216; flex-shrink: 0; }
     .drawer-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* 4-Screen Multi-View */
-    .multi-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .multi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      height: calc(100vh - 185px);
-      min-height: 420px;
-    }
-    .multi-slot {
-      background: var(--panel);
-      border: 1px solid #262933;
-      border-radius: 12px;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      min-height: 0;
-    }
-    .slot-bar {
-      background: var(--header-bg);
-      padding: 8px 10px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      border-bottom: 1px solid #22252e;
-    }
-    .slot-title {
-      flex: 1;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .slot-btn {
-      background: var(--panel-2);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      cursor: pointer;
-    }
+    .multi-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .multi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; height: calc(100vh - 185px); min-height: 420px; }
+    .multi-slot { background: var(--panel); border: 1px solid #262933; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+    .slot-bar { background: var(--header-bg); padding: 8px 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #22252e; }
+    .slot-title { flex: 1; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-btn { background: var(--panel-2); color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
     .slot-btn:hover { background: var(--accent); color: #000; }
-    .slot-video-wrap {
-      flex: 1;
-      background: #000;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 0;
-    }
+    .slot-video-wrap { flex: 1; background: #000; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
     .slot-video-wrap video { width: 100%; height: 100%; object-fit: contain; }
-    .slot-empty-cta {
-      position: absolute;
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-      padding: 14px;
-    }
+    .slot-empty-cta { position: absolute; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; padding: 14px; }
 
     /* Modals */
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(0,0,0,0.72);
-      display: none; align-items: center; justify-content: center;
-      z-index: 50; padding: 16px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel);
-      border-radius: 16px;
-      width: 100%; max-width: 460px;
-      padding: 22px;
-      display: flex; flex-direction: column; gap: 12px;
-      max-height: 88vh; overflow-y: auto;
-    }
+    .modal { background: var(--panel); border-radius: 16px; width: 100%; max-width: 460px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; overflow-y: auto; }
     .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip {
-      padding: 7px 14px; border-radius: 8px; border: 1px solid #353944;
-      background: transparent; color: var(--muted); cursor: pointer;
-      font-weight: 600; font-size: 13px;
-    }
+    .chip { padding: 7px 12px; border-radius: 8px; border: 1px solid #353944; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 12px; }
     .chip.selected { background: rgba(229,138,82,0.18); border-color: var(--accent); color: #fff; }
-    .field {
-      width: 100%; background: var(--app-bg); border: 1px solid #353944;
-      color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 14px;
-    }
+    .field { width: 100%; background: var(--app-bg); border: 1px solid #353944; color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 14px; }
     .field:focus { outline: none; border-color: var(--accent); }
+    textarea.field { min-height: 110px; resize: vertical; font-family: monospace; font-size: 12px; }
     .hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 4px; }
     .text-btn { background: none; border: none; font-weight: 700; cursor: pointer; padding: 8px 10px; }
@@ -553,6 +454,7 @@
     <div class="brand">XTREME<span> IPTV PRO</span></div>
     <div class="header-right">
       <span class="spinner" id="loadingSpinner"></span>
+      <button class="btn-ghost" id="headerRefreshBtn" title="Refresh Playlist">↻ Refresh</button>
       <span>PLAYER</span>
     </div>
   </header>
@@ -592,16 +494,22 @@
       <div class="chips" id="modeChips">
         <button class="chip selected" data-mode="M3U URL">M3U URL</button>
         <button class="chip" data-mode="M3U File">Local File</button>
+        <button class="chip" data-mode="Paste M3U">Paste Text</button>
         <button class="chip" data-mode="Xtream Codes">Xtream Codes</button>
       </div>
 
       <div id="m3uUrlBox">
         <input class="field" id="m3uUrl" placeholder="M3U / M3U8 URL (https://...)" />
+        <div class="hint" style="margin-top:6px;">If a URL is blocked by browser CORS, download the .m3u file and use Local File or Paste Text.</div>
       </div>
 
       <div id="m3uFileBox" style="display:none;">
-        <input class="field" type="file" id="m3uFile" accept=".m3u,.m3u8,.txt" />
-        <div class="hint" style="margin-top:6px;">Upload an .m3u / .m3u8 file directly from your device (bypasses browser CORS limits).</div>
+        <input class="field" type="file" id="m3uFile" />
+        <div class="hint" style="margin-top:6px;">Select any .m3u / .m3u8 / .txt playlist file from your device.</div>
+      </div>
+
+      <div id="m3uPasteBox" style="display:none;">
+        <textarea class="field" id="m3uPaste" placeholder="#EXTM3U&#10;#EXTINF:-1,Channel Name&#10;http://example.com/live.m3u8"></textarea>
       </div>
 
       <div id="xtreamBox" style="display:none; flex-direction:column; gap:9px;">
@@ -609,7 +517,6 @@
         <input class="field" id="xtUser" placeholder="Username" />
         <input class="field" id="xtPass" type="password" placeholder="Password" />
         <input class="field" id="xtProxy" placeholder="Optional CORS Proxy prefix (leave empty for direct)" />
-        <div class="hint">Note: Browsers block cross-origin HTTP requests unless the server allows CORS or you use a CORS proxy.</div>
       </div>
 
       <div class="modal-actions">
@@ -659,6 +566,8 @@
       maxConnections: "—",
       accountStatus: "",
       status: "Add an IPTV playlist to get started",
+      statusIsError: false,
+      showBanner: false,
       favorites: new Set(JSON.parse(localStorage.getItem(LS.FAVS) || "[]")),
       liveFormat: localStorage.getItem(LS.FMT) || "m3u8",
       pin: localStorage.getItem(LS.PIN) || "",
@@ -671,18 +580,15 @@
       search: "",
       category: "All",
       modalMode: "M3U URL",
-      // Single Player state
       hls: null,
       currentStreamUrl: "",
       currentStreamName: "",
       drawerOpen: true,
       drawerSearch: "",
-      // Recording state
       mediaRecorder: null,
       recordedChunks: [],
       recordTimerId: null,
       recordSeconds: 0,
-      // 4-Screen Multi-View state
       multiSlots: [
         { item: null, muted: false, hls: null },
         { item: null, muted: true, hls: null },
@@ -710,6 +616,12 @@
     function saveSafe(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
     function saveFavorites() { saveSafe(LS.FAVS, JSON.stringify([...state.favorites])); }
 
+    function setStatus(msg, isError = false, showBanner = true) {
+      state.status = msg;
+      state.statusIsError = isError;
+      state.showBanner = showBanner;
+    }
+
     function toggleFavorite(id) {
       if (state.favorites.has(id)) state.favorites.delete(id);
       else state.favorites.add(id);
@@ -731,6 +643,15 @@
 
     async function fetchJson(url) {
       return JSON.parse(await fetchText(url));
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error || new Error("Could not read file"));
+        reader.readAsText(file);
+      });
     }
 
     async function copyToClipboard(text) {
@@ -799,10 +720,40 @@
       render();
     }
 
+    /* Refresh Playlist */
+    async function refreshPlaylist() {
+      const mode = localStorage.getItem(LS.MODE);
+      if (mode === "M3U_URL") {
+        const url = localStorage.getItem(LS.M3U_URL);
+        if (url) { await loadM3uUrl(url); return; }
+      } else if (mode === "XTREAM" && state.xtreamConfig) {
+        await loadXtream(state.xtreamConfig);
+        return;
+      } else if (mode === "M3U_FILE") {
+        const txt = localStorage.getItem(LS.M3U_TEXT);
+        if (txt) {
+          applyM3uText(txt, "Refreshed saved local playlist");
+          return;
+        }
+      }
+      setStatus("No remote playlist saved to refresh. Add a playlist first.", true, true);
+      render();
+    }
+
+    document.getElementById("headerRefreshBtn").onclick = refreshPlaylist;
+
     /* Main Render */
     function render() {
       renderSidebar();
       contentArea.innerHTML = "";
+
+      if (state.showBanner && state.status) {
+        const bar = document.createElement("div");
+        bar.className = "status-banner show" + (state.statusIsError ? " error" : "");
+        bar.textContent = state.status;
+        contentArea.appendChild(bar);
+      }
+
       const totalCount = state.live.length + state.movies.length + state.series.length;
 
       if (state.section === "Home") renderHome(totalCount);
@@ -963,9 +914,27 @@
     }
 
     function renderMediaSection(title, subtitle, items, emptyMsg, layoutType) {
+      const top = document.createElement("div");
+      top.className = "section-top";
+      const left = document.createElement("div");
       const h = document.createElement("h2"); h.textContent = title;
-      const sub = document.createElement("div"); sub.className = "subtitle"; sub.textContent = subtitle;
-      contentArea.append(h, sub);
+      const sub = document.createElement("div"); sub.className = "subtitle"; sub.style.marginBottom = "0"; sub.textContent = subtitle;
+      left.append(h, sub);
+
+      const actions = document.createElement("div");
+      actions.style.display = "flex"; actions.style.gap = "8px";
+      const refBtn = document.createElement("button");
+      refBtn.className = "btn-ghost";
+      refBtn.textContent = "↻ Refresh";
+      refBtn.onclick = refreshPlaylist;
+      const addBtn = document.createElement("button");
+      addBtn.className = "btn-ghost";
+      addBtn.textContent = "+ Add Playlist";
+      addBtn.onclick = openAddModal;
+      actions.append(refBtn, addBtn);
+
+      top.append(left, actions);
+      contentArea.appendChild(top);
 
       if (items.length === 0) {
         const box = document.createElement("div"); box.className = "empty-box";
@@ -1056,7 +1025,7 @@
         state.seriesEpisodes = eps;
         state.selectedSeason = eps.length > 0 ? eps[0].season : "All";
       } catch (err) {
-        state.status = "Failed to load episodes: " + err.message;
+        setStatus("Failed to load episodes: " + err.message, true, true);
       }
       setLoading(false);
       render();
@@ -1162,10 +1131,7 @@
 
         if (slot.item) {
           const vid = document.createElement("video");
-          vid.controls = true;
-          vid.autoplay = true;
-          vid.playsInline = true;
-          vid.muted = slot.muted;
+          vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.muted = slot.muted;
 
           muteBtn.onclick = () => {
             slot.muted = !slot.muted;
@@ -1177,7 +1143,6 @@
           box.append(bar, vWrap);
           grid.appendChild(box);
 
-          // Attach stream
           if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
           const url = slot.item.url;
           const lower = url.toLowerCase();
@@ -1228,8 +1193,7 @@
         list.innerHTML = "";
         const term = q.trim().toLowerCase();
         pool.filter(i => !term || i.name.toLowerCase().includes(term)).slice(0, 120).forEach(item => {
-          const row = document.createElement("div");
-          row.className = "drawer-item";
+          const row = document.createElement("div"); row.className = "drawer-item";
           const name = document.createElement("div"); name.className = "drawer-item-name"; name.textContent = item.name;
           row.appendChild(name);
           row.onclick = () => {
@@ -1257,10 +1221,11 @@
 
       const items = [
         { title: "Playlist Manager", sub: "Add or switch playlist", fn: openAddModal },
+        { title: "Refresh Playlist", sub: "Reload channels from current source", fn: refreshPlaylist },
         { title: "Player & Proxy Settings", sub: `Live format: .${state.liveFormat}${state.corsProxy ? " • Proxy active" : ""}`, fn: openPlayerSettingsDialog },
         { title: "Parental Control", sub: state.pin ? "PIN active" : "Not set", fn: openPinSetupDialog },
         { title: "Clear Saved Playlist", sub: "Remove stored playlist & login", fn: clearSavedPlaylist },
-        { title: "About XTREME IPTV PRO", sub: "Web Player v2.0.0", fn: openAboutDialog }
+        { title: "About XTREME IPTV PRO", sub: "Web Player v2.1.0", fn: openAboutDialog }
       ];
 
       items.forEach(it => {
@@ -1276,7 +1241,7 @@
       });
     }
 
-    /* Single Video Player + Drawer + Recording + Copy + External */
+    /* Single Video Player */
     function renderPlayerDrawer() {
       drawerList.innerHTML = "";
       const pool = [...state.live, ...state.movies];
@@ -1298,11 +1263,7 @@
       });
     }
 
-    drawerSearchInput.oninput = (e) => {
-      state.drawerSearch = e.target.value;
-      renderPlayerDrawer();
-    };
-
+    drawerSearchInput.oninput = (e) => { state.drawerSearch = e.target.value; renderPlayerDrawer(); };
     document.getElementById("toggleDrawerBtn").onclick = () => {
       state.drawerOpen = !state.drawerOpen;
       playerDrawer.classList.toggle("hidden", !state.drawerOpen);
@@ -1325,53 +1286,36 @@
 
     function stopRecording() {
       if (state.recordTimerId) { clearInterval(state.recordTimerId); state.recordTimerId = null; }
-      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") {
-        state.mediaRecorder.stop();
-      }
+      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop();
       recordBtn.classList.remove("recording");
       recordBtn.textContent = "● Record";
     }
 
     recordBtn.onclick = () => {
-      if (state.mediaRecorder && state.mediaRecorder.state === "recording") {
-        stopRecording();
-        return;
-      }
-
+      if (state.mediaRecorder && state.mediaRecorder.state === "recording") { stopRecording(); return; }
       const getStream = videoPlayer.captureStream || videoPlayer.mozCaptureStream;
       if (!getStream) {
         videoStatus.className = "err-text";
         videoStatus.textContent = "Your browser does not support video stream recording (captureStream).";
         return;
       }
-
       try {
         const mediaStream = getStream.call(videoPlayer);
-        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")
-          ? "video/webm;codecs=vp8,opus"
-          : "video/webm";
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
         const recorder = new MediaRecorder(mediaStream, { mimeType: mime });
         state.recordedChunks = [];
-
-        recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) state.recordedChunks.push(e.data);
-        };
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recordedChunks.push(e.data); };
         recorder.onstop = () => {
           if (state.recordedChunks.length === 0) return;
           const blob = new Blob(state.recordedChunks, { type: "video/webm" });
           const dlUrl = URL.createObjectURL(blob);
           const a = document.createElement("a");
           const safeName = (state.currentStreamName || "stream").replace(/[^a-z0-9_-]/gi, "_");
-          a.href = dlUrl;
-          a.download = `${safeName}_${Date.now()}.webm`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          a.href = dlUrl; a.download = `${safeName}_${Date.now()}.webm`;
+          document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
-          videoStatus.className = "ok-text";
-          videoStatus.textContent = "Recording saved as .webm file!";
+          videoStatus.className = "ok-text"; videoStatus.textContent = "Recording saved as .webm file!";
         };
-
         recorder.start(1000);
         state.mediaRecorder = recorder;
         state.recordSeconds = 0;
@@ -1383,8 +1327,7 @@
           const s = String(state.recordSeconds % 60).padStart(2, "0");
           recordBtn.textContent = `■ Stop (${m}:${s})`;
         }, 1000);
-        videoStatus.className = "ok-text";
-        videoStatus.textContent = "Recording started…";
+        videoStatus.className = "ok-text"; videoStatus.textContent = "Recording started…";
       } catch (err) {
         videoStatus.className = "err-text";
         videoStatus.textContent = "Recording blocked by browser CORS security on this stream (use a CORS-enabled stream/proxy or local file).";
@@ -1438,35 +1381,79 @@
       mainLayout.style.display = "flex";
     };
 
-    /* Parsers & Xtream API */
+    /* Robust M3U Parser */
     function parseM3u(text) {
-      const lines = text.split(/\r?\n/);
+      const cleanText = String(text || "").replace(/^\uFEFF/, "");
+      const lines = cleanText.split(/\r\n|\r|\n/);
       const live = [], movies = [], series = [];
       let nextName = null, nextGroup = "General", nextLogo = "";
 
       for (const raw of lines) {
         const line = raw.trim();
+        if (!line) continue;
+
         if (line.toUpperCase().startsWith("#EXTINF")) {
           const comma = line.lastIndexOf(",");
-          nextName = (comma !== -1 ? line.slice(comma + 1).trim() : "") || "Unknown channel";
+          let parsedName = comma !== -1 ? line.slice(comma + 1).trim() : "";
+          if (!parsedName) {
+            const tvgName = line.match(/tvg-name="([^"]*)"/i);
+            if (tvgName && tvgName[1].trim()) parsedName = tvgName[1].trim();
+          }
+          nextName = parsedName || "Unknown channel";
+
           const grpMatch = line.match(/group-title="([^"]*)"/i);
           nextGroup = (grpMatch && grpMatch[1].trim()) ? grpMatch[1].trim() : "General";
+
           const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
           nextLogo = logoMatch ? logoMatch[1].trim() : "";
-        } else if (line && !line.startsWith("#") && nextName !== null) {
-          const lower = line.toLowerCase();
-          const isSeries = /\/series\//i.test(lower) || /s\d{1,2}\s*e\d{1,2}/i.test(nextName);
-          const isMovie = !isSeries && (/\.(mp4|mkv|avi|mov)(\?|$)/i.test(lower) || /\/movie\//i.test(lower));
-          const type = isSeries ? "SERIES" : isMovie ? "MOVIE" : "LIVE";
-          const item = { id: line, name: nextName, url: line, category: nextGroup, logo: nextLogo, type };
-          if (type === "SERIES") series.push(item);
-          else if (type === "MOVIE") movies.push(item);
-          else live.push(item);
+        } else if (!line.startsWith("#")) {
+          const looksLikeUrl = /^(https?|rtmp|rtsp|udp|mms):\/\//i.test(line);
+          if (nextName !== null || looksLikeUrl) {
+            const name = nextName !== null
+              ? nextName
+              : (line.split("/").pop()?.split("?")[0] || "Stream");
+            const lower = line.toLowerCase();
+            const isSeries = /\/series\//i.test(lower) || /s\d{1,2}\s*e\d{1,2}/i.test(name);
+            const isMovie = !isSeries && (/\.(mp4|mkv|avi|mov)(\?|$)/i.test(lower) || /\/movie\//i.test(lower));
+            const type = isSeries ? "SERIES" : isMovie ? "MOVIE" : "LIVE";
+            const item = { id: line, name, url: line, category: nextGroup, logo: nextLogo, type };
 
-          nextName = null; nextGroup = "General"; nextLogo = "";
+            if (type === "SERIES") series.push(item);
+            else if (type === "MOVIE") movies.push(item);
+            else live.push(item);
+
+            nextName = null; nextGroup = "General"; nextLogo = "";
+          }
         }
       }
       return { live, movies, series };
+    }
+
+    function applyM3uText(text, labelPrefix = "Loaded") {
+      const parsed = parseM3u(text);
+      const total = parsed.live.length + parsed.movies.length + parsed.series.length;
+      if (total === 0) {
+        setStatus("No channels found inside this file/text. Make sure it contains valid M3U #EXTINF entries or stream URLs.", true, true);
+        render();
+        return false;
+      }
+      state.live = parsed.live;
+      state.movies = parsed.movies;
+      state.series = parsed.series;
+      state.xtreamConfig = null;
+      state.expDateText = "M3U";
+      state.maxConnections = "—";
+      state.accountStatus = "M3U Playlist Loaded";
+      setStatus(`${labelPrefix}: ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`, false, true);
+
+      if (parsed.live.length > 0) state.section = "Live TV";
+      else if (parsed.movies.length > 0) state.section = "Movies";
+      else state.section = "Series";
+
+      state.search = "";
+      state.category = "All";
+      render();
+      return true;
     }
 
     const XtreamApi = {
@@ -1478,9 +1465,7 @@
         try {
           const arr = await fetchJson(`${base}&action=${action}`);
           const map = {};
-          if (Array.isArray(arr)) {
-            arr.forEach(c => { map[String(c.category_id)] = c.category_name || "General"; });
-          }
+          if (Array.isArray(arr)) arr.forEach(c => { map[String(c.category_id)] = c.category_name || "General"; });
           return map;
         } catch (_) { return {}; }
       },
@@ -1491,9 +1476,7 @@
         const base = `${server}/player_api.php?username=${u}&password=${p}`;
 
         const auth = await fetchJson(base);
-        if (!auth.user_info || Number(auth.user_info.auth) !== 1) {
-          throw new Error("Invalid Xtream username or password");
-        }
+        if (!auth.user_info || Number(auth.user_info.auth) !== 1) throw new Error("Invalid Xtream username or password");
 
         let expDateText = "Unlimited";
         if (auth.user_info.exp_date && Number(auth.user_info.exp_date) > 0) {
@@ -1572,28 +1555,25 @@
     /* Playlist Actions */
     async function loadM3uUrl(url) {
       setLoading(true);
-      state.status = "Loading M3U playlist…";
+      setStatus("Loading M3U playlist…", false, true);
       render();
       try {
         const text = await fetchText(url);
-        const parsed = parseM3u(text);
-        state.live = parsed.live; state.movies = parsed.movies; state.series = parsed.series;
-        state.xtreamConfig = null;
-        state.expDateText = "M3U"; state.maxConnections = "—";
-        state.accountStatus = "M3U Playlist Loaded";
-        state.status = `Loaded ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`;
-        saveSafe(LS.MODE, "M3U_URL"); saveSafe(LS.M3U_URL, url);
-        localStorage.removeItem(LS.M3U_TEXT);
+        if (applyM3uText(text, "Loaded from URL")) {
+          saveSafe(LS.MODE, "M3U_URL");
+          saveSafe(LS.M3U_URL, url);
+          localStorage.removeItem(LS.M3U_TEXT);
+        }
       } catch (err) {
-        state.status = "Could not load URL in browser (CORS or network error). Try uploading the M3U file or setting a CORS proxy in Settings.";
+        setStatus("Could not load URL in browser (CORS or network error). Download the .m3u file and use Local File or Paste Text.", true, true);
+        render();
       }
       setLoading(false);
-      render();
     }
 
     async function loadXtream(cfg) {
       setLoading(true);
-      state.status = "Connecting to Xtream server…";
+      setStatus("Connecting to Xtream server…", false, true);
       render();
       try {
         const res = await XtreamApi.loadCatalog(cfg);
@@ -1602,10 +1582,13 @@
         state.expDateText = res.expDateText;
         state.maxConnections = res.maxConnections;
         state.xtreamConfig = cfg;
-        state.status = `Connected • Exp: ${res.expDateText} • ${res.live.length} Live, ${res.movies.length} Movies, ${res.series.length} Series`;
+        setStatus(`Connected • Exp: ${res.expDateText} • ${res.live.length} Live, ${res.movies.length} Movies, ${res.series.length} Series`, false, true);
         saveSafe(LS.MODE, "XTREAM"); saveSafe(LS.XTREAM, JSON.stringify(cfg));
+        if (res.live.length > 0) state.section = "Live TV";
+        else if (res.movies.length > 0) state.section = "Movies";
+        else if (res.series.length > 0) state.section = "Series";
       } catch (err) {
-        state.status = "Xtream connection failed: " + err.message + " (note: browser CORS may block direct HTTP servers).";
+        setStatus("Xtream connection failed: " + err.message + " (note: browser CORS may block direct HTTP servers).", true, true);
       }
       setLoading(false);
       render();
@@ -1617,7 +1600,7 @@
       state.live = []; state.movies = []; state.series = [];
       state.xtreamConfig = null; state.accountStatus = "";
       state.expDateText = "—"; state.maxConnections = "—";
-      state.status = "Playlist cleared. Add a new playlist to get started.";
+      setStatus("Playlist cleared. Add a new playlist to get started.", false, true);
       render();
     }
 
@@ -1637,6 +1620,7 @@
         state.modalMode = chip.dataset.mode;
         document.getElementById("m3uUrlBox").style.display = state.modalMode === "M3U URL" ? "block" : "none";
         document.getElementById("m3uFileBox").style.display = state.modalMode === "M3U File" ? "block" : "none";
+        document.getElementById("m3uPasteBox").style.display = state.modalMode === "Paste M3U" ? "block" : "none";
         document.getElementById("xtreamBox").style.display = state.modalMode === "Xtream Codes" ? "flex" : "none";
       };
     });
@@ -1649,16 +1633,28 @@
         await loadM3uUrl(url);
       } else if (state.modalMode === "M3U File") {
         const file = document.getElementById("m3uFile").files[0];
-        if (!file) { alert("Please select an M3U file"); return; }
+        if (!file) { alert("Please select a file first"); return; }
         closeAddModal();
-        const text = await file.text();
-        const parsed = parseM3u(text);
-        state.live = parsed.live; state.movies = parsed.movies; state.series = parsed.series;
-        state.xtreamConfig = null; state.expDateText = "Local"; state.maxConnections = "—";
-        state.accountStatus = "Local M3U File Loaded";
-        state.status = `Loaded ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`;
-        if (text.length < 2_500_000) { saveSafe(LS.MODE, "M3U_FILE"); saveSafe(LS.M3U_TEXT, text); }
-        render();
+        setLoading(true);
+        try {
+          const text = await readFileAsText(file);
+          if (applyM3uText(text, `Loaded (${file.name})`) && text.length < 2_500_000) {
+            saveSafe(LS.MODE, "M3U_FILE");
+            saveSafe(LS.M3U_TEXT, text);
+          }
+        } catch (err) {
+          setStatus("Could not read file: " + err.message, true, true);
+          render();
+        }
+        setLoading(false);
+      } else if (state.modalMode === "Paste M3U") {
+        const text = document.getElementById("m3uPaste").value.trim();
+        if (!text) { alert("Please paste your M3U playlist text"); return; }
+        closeAddModal();
+        if (applyM3uText(text, "Loaded from text") && text.length < 2_500_000) {
+          saveSafe(LS.MODE, "M3U_FILE");
+          saveSafe(LS.M3U_TEXT, text);
+        }
       } else {
         const server = document.getElementById("xtServer").value.trim();
         const username = document.getElementById("xtUser").value.trim();
@@ -1776,7 +1772,7 @@
 
     function openAboutDialog() {
       const p = document.createElement("div"); p.className = "hint";
-      p.textContent = "XTREME IPTV PRO (HTML5 Web Edition v2.0.0)\nLarge Posters, 4-Screen Multi-View, Channel Drawer, Copy/External VLC Link, Stream Recording & Xtream Expiry Info.";
+      p.textContent = "XTREME IPTV PRO (HTML5 Web Edition v2.1.0)\nLarge Posters, Refresh Button, 4-Screen Multi-View, Channel Drawer, Copy/External VLC Link, Stream Recording & Xtream Expiry Info.";
       openDialog("About XTREME IPTV PRO", p, [{ label: "OK", accent: true, onClick: closeDialog }]);
     }
 
@@ -1789,13 +1785,7 @@
         if (url) await loadM3uUrl(url);
       } else if (mode === "M3U_FILE") {
         const txt = localStorage.getItem(LS.M3U_TEXT);
-        if (txt) {
-          const parsed = parseM3u(txt);
-          state.live = parsed.live; state.movies = parsed.movies; state.series = parsed.series;
-          state.expDateText = "Local"; state.accountStatus = "Local M3U File Loaded";
-          state.status = `Loaded ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`;
-          render();
-        }
+        if (txt) applyM3uText(txt, "Loaded saved playlist");
       } else if (mode === "XTREAM" && state.xtreamConfig) {
         await loadXtream(state.xtreamConfig);
       }
