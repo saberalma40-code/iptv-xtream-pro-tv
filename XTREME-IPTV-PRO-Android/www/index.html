@@ -1,1943 +1,1036 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>XTREME IPTV PRO</title>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-  <style>
-    :root {
-      --app-bg: #090A0D;
-      --header-bg: rgba(16, 18, 22, 0.86);
-      --panel: rgba(23, 25, 30, 0.84);
-      --panel-2: rgba(36, 39, 45, 0.92);
-      --accent: #E58A52;
-      --muted: #9DA3AD;
-      --active-bg: #FFF3EA;
-      --active-text: #9B542C;
-      --text-nav: #D3D5D9;
-      --danger: #FF6B6B;
-      --bg-dim: 0.78;
-    }
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#14052b" />
+    <title>StreamBox Xtream — v2.1</title>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+    <style>
+      :root {
+        --bg-deep: #120428;
+        --tile: #5339dc;
+        --tile-hover: #6247eb;
+        --accent: #c8ff5b;
+        --glass: rgba(24, 12, 52, 0.88);
+        color-scheme: dark;
+        font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: #fff;
+        background:
+          radial-gradient(circle at 82% 20%, rgba(168, 42, 120, 0.34), transparent 45%),
+          radial-gradient(circle at 18% 78%, rgba(128, 30, 140, 0.32), transparent 48%),
+          linear-gradient(135deg, #16042b 0%, #240942 50%, #100320 100%);
+        overflow-x: hidden;
+      }
+      button, input, select { font: inherit; color: inherit; }
+      .hidden { display: none !important; }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
+      .wave-bg {
+        position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.24;
+        background-image: repeating-radial-gradient(circle at 75% 45%, transparent 0, transparent 14px, rgba(190, 90, 255, 0.16) 15px, transparent 16px);
+      }
 
-    body {
-      background: transparent;
-      color: #fff;
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
+      /* ================= شاشة الدخول ================= */
+      .auth-shell { position: relative; z-index: 1; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+      .auth-card { width: min(100%, 440px); background: var(--glass); backdrop-filter: blur(18px); border: 1px solid #ffffff1a; border-radius: 20px; padding: 26px; box-shadow: 0 24px 70px #00000066; }
+      .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; font-weight: 800; font-size: 20px; }
+      .xt-logo { width: 42px; height: 32px; display: grid; place-items: center; }
+      .auth-card h1 { margin: 0 0 6px; font-size: 24px; }
+      .muted { color: #bfb6d9; font-size: 13px; margin: 0 0 16px; line-height: 1.6; }
+      .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+      .field label { font-size: 13px; font-weight: 700; color: #e9e3ff; }
+      .input { width: 100%; min-height: 44px; padding: 10px 13px; border-radius: 10px; background: #140b2c; border: 1px solid #443478; outline: none; }
+      .input:focus { border-color: #fff; box-shadow: 0 0 0 2px #7c5cff66; }
+      .btn { min-height: 42px; padding: 9px 14px; border-radius: 10px; border: 0; background: var(--tile); color: #fff; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .15s; }
+      .btn:hover { background: var(--tile-hover); }
+      .btn-sec { background: #ffffff12; border: 1px solid #ffffff24; }
+      .btn-sec:hover, .btn-sec.active { background: var(--tile); border-color: #fff; }
+      .alert { padding: 10px 12px; border-radius: 10px; background: #b83a2d33; border: 1px solid #ff8c7a66; color: #ffd4cc; font-size: 13px; margin-bottom: 12px; }
+      .links { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: 13px; flex-wrap: wrap; }
+      .links a { color: var(--accent); text-decoration: none; font-weight: 700; cursor: pointer; }
 
-    /* Background Image & Dark Readability Overlay */
-    #bgLayer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background-color: var(--app-bg);
-      background-image: url('bg.jpg');
-      background-size: cover;
-      background-position: center top;
-      background-repeat: no-repeat;
-    }
-    #bgOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      background: rgba(9, 10, 13, var(--bg-dim));
-      backdrop-filter: blur(2px);
-    }
+      /* ================= الشاشة الرئيسية ================= */
+      .tv-home {
+        position: relative; z-index: 1; min-height: 100vh;
+        display: grid; grid-template-rows: auto 1fr auto;
+        padding: clamp(16px, 3vw, 34px) clamp(16px, 4vw, 54px);
+        max-width: 1320px; margin: 0 auto; gap: 18px;
+      }
+      .tv-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+      .tv-clock-box { text-align: center; }
+      .tv-clock { font-size: clamp(28px, 3.6vw, 40px); font-weight: 800; letter-spacing: 1px; line-height: 1.1; }
+      .tv-date { font-size: 13px; color: #d5cde8; margin-top: 2px; }
 
-    /* Header */
-    header {
-      background: var(--header-bg);
-      padding: 14px 22px;
-      display: flex;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      flex-shrink: 0;
-      gap: 10px;
-    }
-    .logo-box {
-      width: 36px; height: 36px;
-      background: var(--accent);
-      border-radius: 9px;
-      display: flex; align-items: center; justify-content: center;
-      color: #000; font-weight: 900; font-size: 18px;
-      flex-shrink: 0;
-    }
-    .brand { font-size: 20px; font-weight: 900; letter-spacing: 0.4px; }
-    .brand span { color: var(--accent); font-weight: 700; }
-    .header-right {
-      margin-left: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-    }
-    .spinner {
-      width: 16px; height: 16px;
-      border: 2px solid rgba(229,138,82,0.25);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      display: none;
-    }
-    .spinner.active { display: inline-block; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+      .tv-board {
+        display: grid; grid-template-columns: 3fr 1.05fr; gap: 16px;
+        align-self: center; width: 100%; max-width: 1040px; margin: 0 auto;
+      }
+      .tv-left-col { display: grid; grid-template-rows: 260px 84px; gap: 16px; }
+      .tv-main-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .tv-bottom-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .tv-right-col { display: grid; grid-template-rows: repeat(3, 1fr); gap: 16px; }
 
-    /* Main Layout */
-    .main { display: flex; flex: 1; min-height: 0; }
+      .tv-tile {
+        background: var(--tile); border: 2px solid transparent; border-radius: 8px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+        cursor: pointer; transition: transform .15s, border-color .15s, background .15s, box-shadow .15s;
+        padding: 16px; color: #fff; text-align: center; outline: none;
+      }
+      .tv-tile-row { flex-direction: row; justify-content: flex-start; padding: 0 22px; gap: 14px; }
+      .tv-tile:hover, .tv-tile:focus-visible, .tv-tile.focused {
+        background: var(--tile-hover); border-color: #ffffff;
+        transform: translateY(-2px); box-shadow: 0 14px 35px rgba(83, 57, 220, 0.5);
+      }
+      .tv-tile svg { width: 50px; height: 50px; stroke: #fff; fill: none; stroke-width: 1.8; flex-shrink: 0; }
+      .tv-tile-row svg { width: 25px; height: 25px; }
+      .tv-tile span { font-size: 18px; font-weight: 700; }
+      .tv-tile-row span { font-size: 16px; font-weight: 600; }
 
-    /* Sidebar */
-    aside {
-      width: 195px;
-      background: var(--header-bg);
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      flex-shrink: 0;
-      overflow-y: auto;
-      border-right: 1px solid rgba(255,255,255,0.05);
-    }
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px;
-      border-radius: 9px;
-      cursor: pointer;
-      color: var(--text-nav);
-      font-weight: 500;
-      transition: background 0.15s;
-      user-select: none;
-      white-space: nowrap;
-      font-size: 14px;
-    }
-    .nav-item:hover { background: rgba(255,255,255,0.06); }
-    .nav-item .icon { color: var(--muted); font-size: 17px; width: 22px; text-align: center; }
-    .nav-item.active { background: var(--active-bg); color: var(--active-text); font-weight: 700; }
-    .nav-item.active .icon { color: var(--accent); }
+      .tv-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: #d6cee8; gap: 12px; flex-wrap: wrap; }
+      .tv-footer b { color: #fff; }
 
-    .spacer { flex: 1; }
+      /* ================= واجهة المشغل ================= */
+      .browser-view { position: relative; z-index: 1; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; padding: 14px; gap: 12px; max-width: 1440px; margin: 0 auto; }
+      .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--glass); padding: 10px 14px; border-radius: 14px; border: 1px solid #ffffff1a; }
+      .tab-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+      .browser-grid { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 14px; min-height: 0; align-items: start; }
 
-    .btn-accent {
-      background: var(--accent);
-      color: #000;
-      border: none;
-      border-radius: 9px;
-      padding: 12px 14px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .btn-accent:hover { filter: brightness(1.08); }
+      .side-pane {
+        background: var(--glass);
+        border: 1px solid #ffffff1a;
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: calc(100vh - 102px);
+      }
+      .chan-list {
+        overflow-y: auto;
+        display: block;
+        flex: 1;
+        min-height: 0;
+        padding-left: 4px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .chan-list > .chan-btn { margin-bottom: 6px; }
 
-    .btn-ghost {
-      background: var(--panel);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-    .btn-ghost:hover { background: var(--panel-2); border-color: var(--accent); }
-    .btn-ghost.recording { background: rgba(255,75,75,0.22); border-color: var(--danger); color: var(--danger); }
+      .chan-btn { display: flex; align-items: center; gap: 10px; width: 100%; text-align: right; background: #ffffff08; border: 1px solid #ffffff12; border-radius: 10px; padding: 9px 10px; cursor: pointer; transition: .14s; }
+      .chan-btn:hover, .chan-btn.active { background: #5339dc44; border-color: #fff; }
+      .chan-btn img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #14082b; flex-shrink: 0; }
+      .chan-btn .name { font-size: 13px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .fav-star { background: none; border: 0; color: #8c82a8; cursor: pointer; font-size: 16px; padding: 2px 5px; }
+      .fav-star.on { color: #ffd84d; }
 
-    /* Content */
-    .content { flex: 1; padding: 16px 22px; overflow-y: auto; min-width: 0; }
-    .kicker { color: var(--muted); font-size: 12px; letter-spacing: 2px; margin-bottom: 6px; }
-    h1 { font-size: 30px; font-weight: 700; margin-bottom: 6px; }
-    h2 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-    .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+      /* شبكة البوسترات المتوافقة مع أندرويد */
+      .posters-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .poster-card { background: #1d0e3d; border: 1px solid #ffffff1e; border-radius: 12px; overflow: hidden; cursor: pointer; text-align: right; display: block; transition: .15s; }
+      .poster-card:hover, .poster-card.active { border-color: #fff; transform: translateY(-2px); box-shadow: 0 8px 20px #00000055; }
+      .poster-img-wrap { position: relative; width: 100%; padding-top: 145%; background: linear-gradient(145deg, #2b1558, #160930); overflow: hidden; }
+      .poster-img-wrap::before { content: "🎬"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; opacity: 0.35; }
+      .poster-img-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+      .poster-card .p-title { padding: 8px 9px; font-size: 12px; font-weight: 700; line-height: 1.4; min-height: 42px; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
-    .section-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .section-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .nav-back-btn {
-      background: var(--panel);
-      border: 1px solid rgba(229,138,82,0.45);
-      color: var(--accent);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nav-back-btn:hover { background: var(--panel-2); }
+      /* المشغل المخصص */
+      .player-pane { background: var(--glass); border: 1px solid #ffffff1a; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+      .player-stage { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 16/9; width: 100%; border: 1px solid #ffffff20; }
+      .player-stage video { width: 100%; height: 100%; display: block; object-fit: contain; }
+      .player-stage.cover video { object-fit: cover; }
 
-    .status-banner {
-      background: rgba(229,138,82,0.16);
-      border: 1px solid rgba(229,138,82,0.4);
-      color: #fff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 14px;
-      display: none;
-    }
-    .status-banner.show { display: block; }
-    .status-banner.error { background: rgba(255,107,107,0.16); border-color: rgba(255,107,107,0.45); color: #ffd3d3; }
+      .p-overlay-top { position: absolute; top: 0; inset-inline: 0; padding: 12px 16px; background: linear-gradient(180deg, rgba(0,0,0,.8), transparent); display: flex; justify-content: space-between; align-items: center; transition: opacity .25s; pointer-events: none; }
+      .p-controls { position: absolute; bottom: 0; inset-inline: 0; padding: 10px 12px; background: linear-gradient(0deg, rgba(0,0,0,.9), transparent); display: flex; flex-direction: column; gap: 8px; transition: opacity .25s; }
+      .player-stage.idle .p-controls, .player-stage.idle .p-overlay-top { opacity: 0; }
+      .seek-bar { width: 100%; accent-color: #7c5cff; cursor: pointer; height: 5px; }
+      .ctrl-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+      .ctrl-group { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+      .c-btn { background: #ffffff20; border: 0; border-radius: 8px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; color: #fff; }
+      .c-btn:hover { background: var(--tile); }
+      .c-select { background: #1b0f38; border: 1px solid #ffffff30; border-radius: 8px; padding: 5px 7px; font-size: 12px; }
 
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-    .tile {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px;
-      padding: 16px;
-      height: 140px;
-      display: flex; flex-direction: column; justify-content: space-between;
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .tile:hover { background: var(--panel-2); }
-    .tile-symbol { color: var(--accent); font-size: 30px; }
-    .tile-title { font-weight: 700; margin-bottom: 3px; }
-    .tile-sub { color: var(--muted); font-size: 11px; }
+      .epg-bar { background: #ffffff0a; border: 1px solid #ffffff16; border-radius: 12px; padding: 11px 13px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .info-grid { display: grid; grid-template-columns: 130px 1fr; gap: 14px; background: #ffffff08; padding: 14px; border-radius: 12px; }
+      .info-grid img { width: 100%; border-radius: 10px; object-fit: cover; }
 
-    .info-card { background: var(--panel); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 15px; }
-    .info-label { color: var(--muted); font-size: 10px; letter-spacing: 1px; margin-bottom: 4px; }
-    .info-val { font-size: 19px; font-weight: 700; word-break: break-word; }
+      /* النوافذ المنبثقة */
+      .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(6, 2, 16, 0.82); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 16px; }
+      .modal { width: min(100%, 660px); max-height: 90vh; overflow-y: auto; background: #1a0b36; border: 1px solid #ffffff24; border-radius: 18px; padding: 22px; }
+      .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+      .code-row { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #ffffff14; font-size: 13px; }
+      .pre { background: #0d051d; color: var(--accent); padding: 10px; border-radius: 8px; font-family: monospace; font-size: 12px; direction: ltr; word-break: break-all; margin-top: 8px; }
 
-    .banner {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 14px;
-      padding: 20px;
-      display: flex; align-items: center; gap: 14px;
-      cursor: pointer;
-    }
-    .banner:hover { background: var(--panel-2); }
+      @media (max-width: 900px) {
+        .tv-board { grid-template-columns: 1fr; }
+        .tv-left-col { grid-template-rows: auto auto; }
+        .tv-main-3, .tv-bottom-3, .tv-right-col { grid-template-columns: 1fr; grid-template-rows: auto; }
+        .tv-tile { min-height: 96px; }
+        .browser-grid { grid-template-columns: 1fr; }
+        .side-pane { height: 460px; }
+        .info-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wave-bg"></div>
 
-    /* Search & Categories */
-    .search-box {
-      width: 100%;
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.12);
-      color: #fff;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
-    .search-box:focus { outline: none; border-color: var(--accent); }
+    <!-- ================= 1. المصادقة ================= -->
+    <section id="authView" class="auth-shell">
+      <div class="auth-card">
+        <div class="brand-row">
+          <div class="xt-logo">
+            <svg viewBox="0 0 64 48" width="42" height="32"><path d="M12 12h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="none" stroke="#ff2e4c" stroke-width="4"/><path d="M24 4l8 8 8-8" fill="none" stroke="#ff2e4c" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="33" text-anchor="middle" fill="#ff2e4c" font-size="14" font-weight="bold">Xt</text></svg>
+          </div>
+          <span>StreamBox Xtream</span>
+        </div>
 
-    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 14px; }
-    .cat-bar::-webkit-scrollbar { height: 5px; }
-    .cat-bar::-webkit-scrollbar-thumb { background: #2d313b; border-radius: 4px; }
-    .cat-pill {
-      background: var(--panel);
-      color: var(--muted);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
-    }
-    .cat-pill.active { background: rgba(229,138,82,0.25); border-color: var(--accent); color: #fff; }
+        <div id="authAlert" class="alert hidden"></div>
 
-    .empty-box { background: var(--panel); border-radius: 12px; padding: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+        <form id="loginForm">
+          <h1>تسجيل الدخول</h1>
+          <p class="muted">ادخل بحسابك الموحد للوصول إلى القنوات والأفلام والمسلسلات.</p>
+          <div class="field"><label>البريد الإلكتروني</label><input id="lEmail" class="input" type="email" required placeholder="name@example.com" /></div>
+          <div class="field"><label>كلمة المرور</label><input id="lPass" class="input" type="password" required placeholder="••••••••" /></div>
+          <button class="btn" style="width:100%;" type="submit">دخول</button>
+          <div class="links">
+            <a onclick="switchAuth('register')">إنشاء حساب برمز التفعيل</a>
+            <a onclick="switchAuth('setup')">إعداد المدير لأول مرة</a>
+            <a onclick="openModal('cloudModal')">قاعدة البيانات (Supabase)</a>
+          </div>
+        </form>
 
-    /* Large Movie & Series Poster Grid */
-    .poster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 16px; }
-    .poster-card {
-      background: var(--panel);
-      border-radius: 14px;
-      overflow: hidden;
-      cursor: pointer;
-      border: 1px solid rgba(255,255,255,0.08);
-      transition: transform 0.16s, border-color 0.16s;
-      display: flex; flex-direction: column;
-    }
-    .poster-card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .poster-img-wrap {
-      position: relative; aspect-ratio: 2 / 3;
-      background: linear-gradient(155deg, #1b1e27, #0c0e13);
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .poster-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .poster-fallback { padding: 16px; text-align: center; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .poster-fallback .pf-icon { font-size: 38px; color: var(--accent); opacity: 0.85; }
-    .poster-fallback .pf-title { font-size: 12px; font-weight: 600; color: #d6d9e0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .star-badge {
-      position: absolute; top: 8px; right: 8px;
-      background: rgba(0,0,0,0.68); border: none; color: var(--muted);
-      width: 32px; height: 32px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
-    }
-    .star-badge.is-fav { color: var(--accent); }
-    .play-overlay {
-      position: absolute; bottom: 10px; right: 10px;
-      background: var(--accent); color: #000;
-      width: 34px; height: 34px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-    }
-    .poster-meta { padding: 11px 12px; }
-    .poster-title { font-weight: 700; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .poster-cat { color: var(--muted); font-size: 11px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        <form id="regForm" class="hidden">
+          <h1>تفعيل حساب جديد</h1>
+          <p class="muted">أدخل رمز التفعيل الذي استلمته من المدير.</p>
+          <div class="field"><label>الاسم</label><input id="rName" class="input" required placeholder="اسمك" /></div>
+          <div class="field"><label>البريد الإلكتروني</label><input id="rEmail" class="input" type="email" required placeholder="name@example.com" /></div>
+          <div class="field"><label>كلمة المرور</label><input id="rPass" class="input" type="password" required placeholder="••••••••" /></div>
+          <div class="field"><label>رمز التفعيل</label><input id="rCode" class="input" required placeholder="SB1-..." /></div>
+          <button class="btn" style="width:100%;" type="submit">تفعيل والدخول</button>
+          <div class="links"><a onclick="switchAuth('login')">العودة لتسجيل الدخول</a></div>
+        </form>
 
-    /* Large Live TV Channel Grid */
-    .channel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
-    .channel-card {
-      background: var(--panel);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,0.08);
-      cursor: pointer;
-      transition: transform 0.15s, border-color 0.15s;
-      display: flex; flex-direction: column;
-    }
-    .channel-card:hover { transform: translateY(-3px); border-color: var(--accent); }
-    .ch-banner {
-      height: 115px;
-      background: linear-gradient(145deg, rgba(18,20,26,0.92), rgba(29,32,41,0.92));
-      display: flex; align-items: center; justify-content: center;
-      padding: 14px; position: relative; overflow: hidden;
-    }
-    .ch-banner img { max-width: 82%; max-height: 82%; object-fit: contain; display: block; }
-    .ch-fallback-icon { font-size: 36px; color: var(--accent); opacity: 0.85; }
-    .live-dot { position: absolute; top: 10px; left: 10px; background: rgba(229,138,82,0.18); color: var(--accent); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; }
-    .ch-footer { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .ch-info { flex: 1; min-width: 0; }
-    .ch-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ch-cat { color: var(--muted); font-size: 11px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .fav-btn { background: none; border: none; cursor: pointer; font-size: 20px; color: var(--muted); padding: 4px; flex-shrink: 0; }
-    .fav-btn.is-fav { color: var(--accent); }
+        <form id="setupForm" class="hidden">
+          <h1>إعداد حساب المدير</h1>
+          <p class="muted">أنشئ حساب المدير لإصدار رموز التفعيل وربط سيرفرات Xtream.</p>
+          <div class="field"><label>بريد المدير</label><input id="sEmail" class="input" type="email" required placeholder="admin@streambox.local" /></div>
+          <div class="field"><label>كلمة المرور</label><input id="sPass" class="input" type="password" required placeholder="••••••••" /></div>
+          <button class="btn" style="width:100%;" type="submit">إنشاء المدير</button>
+          <div class="links"><a onclick="switchAuth('login')">العودة لتسجيل الدخول</a></div>
+        </form>
+      </div>
+    </section>
 
-    /* Episodes & Settings */
-    .episode-list { display: flex; flex-direction: column; gap: 8px; }
-    .episode-row { background: var(--panel); border-radius: 10px; padding: 13px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .episode-row:hover { background: var(--panel-2); }
-    .section-subhead { font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--muted); margin: 18px 0 10px; text-transform: uppercase; }
-    .setting-row { background: var(--panel); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 16px 17px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
-    .setting-row:hover { background: var(--panel-2); }
-    .setting-sub { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    <!-- ================= 2. الواجهة الرئيسية ================= -->
+    <section id="homeView" class="tv-home hidden">
+      <header class="tv-header">
+        <div class="brand-row" style="margin:0;">
+          <div class="xt-logo">
+            <svg viewBox="0 0 64 48" width="44" height="34"><path d="M12 12h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="none" stroke="#ff2e4c" stroke-width="4"/><path d="M24 4l8 8 8-8" fill="none" stroke="#ff2e4c" stroke-width="3.5" stroke-linecap="round"/><text x="32" y="33" text-anchor="middle" fill="#ff2e4c" font-size="14" font-weight="bold">Xt</text></svg>
+          </div>
+        </div>
+        <div class="tv-clock-box">
+          <div id="clockTxt" class="tv-clock">00:00</div>
+          <div id="dateTxt" class="tv-date">---</div>
+        </div>
+        <div style="text-align:left;">
+          <button id="adminHomeBtn" class="btn btn-sec hidden" onclick="openAdminModal()">لوحة المدير</button>
+        </div>
+      </header>
 
-    /* Video Player + Side Channel Drawer */
-    .video-screen { flex: 1; display: flex; min-height: 0; background: rgba(9,10,13,0.92); }
-    .player-main { flex: 1; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-    .player-topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .back-btn { background: none; border: none; color: var(--accent); font-size: 15px; font-weight: 700; cursor: pointer; padding: 4px 8px 4px 0; }
-    .player-title { font-size: 18px; font-weight: 700; flex: 1; min-width: 160px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    video.main-video { width: 100%; flex: 1; min-height: 220px; background: #000; border-radius: 12px; }
-    .err-text { color: var(--danger); font-size: 12px; }
-    .ok-text { color: var(--accent); font-size: 12px; }
+      <main class="tv-board">
+        <div class="tv-left-col">
+          <div class="tv-main-3">
+            <button class="tv-tile focused" data-nav="0" onclick="openSection('live')">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><polygon points="10,9 16,12 10,15" fill="#fff" stroke="none"/></svg>
+              <span>البث المباشر</span>
+            </button>
+            <button class="tv-tile" data-nav="1" onclick="openSection('vod')">
+              <svg viewBox="0 0 24 24"><path d="M4 11h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9z"/><path d="M4 11L20 6l-1.5-3.5L2.5 7.5z"/></svg>
+              <span>الأفلام</span>
+            </button>
+            <button class="tv-tile" data-nav="2" onclick="openSection('series')">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="8" r="1.5" fill="#fff"/><circle cx="8" cy="13" r="1.5" fill="#fff"/><circle cx="16" cy="13" r="1.5" fill="#fff"/><circle cx="12" cy="16" r="1.5" fill="#fff"/></svg>
+              <span>المسلسلات</span>
+            </button>
+          </div>
 
-    /* Player Channel Drawer */
-    .player-drawer { width: 300px; background: var(--header-bg); border-left: 1px solid #1e2129; display: flex; flex-direction: column; padding: 12px; gap: 10px; flex-shrink: 0; }
-    .player-drawer.hidden { display: none; }
-    .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-    .drawer-item { background: var(--panel); border-radius: 8px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; border: 1px solid transparent; }
-    .drawer-item:hover { background: var(--panel-2); }
-    .drawer-item.playing { border-color: var(--accent); background: rgba(229,138,82,0.18); }
-    .drawer-item img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; background: #101216; flex-shrink: 0; }
-    .drawer-item-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          <div class="tv-bottom-3">
+            <button class="tv-tile tv-tile-row" data-nav="3" onclick="openSection('favorites')">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              <span>المفضلة</span>
+            </button>
+            <button class="tv-tile tv-tile-row" data-nav="4" onclick="openModal('playlistsModal')">
+              <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><polygon points="3,6 6,7.5 3,9" fill="#fff" stroke="none"/></svg>
+              <span>قوائم التشغيل</span>
+            </button>
+            <button class="tv-tile tv-tile-row" data-nav="5" onclick="openModal('settingsModal')">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>الإعدادات</span>
+            </button>
+          </div>
+        </div>
 
-    /* 4-Screen Multi-View */
-    .multi-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-    .multi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; height: calc(100vh - 185px); min-height: 420px; }
-    .multi-slot { background: var(--panel); border: 1px solid #262933; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
-    .slot-bar { background: var(--header-bg); padding: 8px 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #22252e; }
-    .slot-title { flex: 1; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .slot-btn { background: var(--panel-2); color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-size: 11px; cursor: pointer; }
-    .slot-btn:hover { background: var(--accent); color: #000; }
-    .slot-video-wrap { flex: 1; background: #000; position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; }
-    .slot-video-wrap video { width: 100%; height: 100%; object-fit: contain; }
-    .slot-empty-cta { position: absolute; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; padding: 14px; }
+        <div class="tv-right-col">
+          <button class="tv-tile tv-tile-row" data-nav="6" onclick="openProfile()">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            <span>الحساب</span>
+          </button>
+          <button class="tv-tile tv-tile-row" data-nav="7" onclick="refreshXtream()">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <span>تحديث</span>
+          </button>
+          <button class="tv-tile tv-tile-row" data-nav="8" onclick="logout()">
+            <svg viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+            <span>خروج</span>
+          </button>
+        </div>
+      </main>
 
-    /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal-backdrop.open { display: flex; }
-    .modal { background: #17191E; border-radius: 16px; width: 100%; max-width: 460px; padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 88vh; overflow-y: auto; border: 1px solid #2a2d36; }
-    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
-    .chip { padding: 7px 12px; border-radius: 8px; border: 1px solid #353944; background: transparent; color: var(--muted); cursor: pointer; font-weight: 600; font-size: 12px; }
-    .chip.selected { background: rgba(229,138,82,0.18); border-color: var(--accent); color: #fff; }
-    .field { width: 100%; background: #090A0D; border: 1px solid #353944; color: #fff; padding: 11px 12px; border-radius: 8px; font-size: 14px; }
-    .field:focus { outline: none; border-color: var(--accent); }
-    textarea.field { min-height: 110px; resize: vertical; font-family: monospace; font-size: 12px; }
-    .hint { color: var(--muted); font-size: 11px; line-height: 1.4; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 4px; }
-    .text-btn { background: none; border: none; font-weight: 700; cursor: pointer; padding: 8px 10px; }
+      <footer class="tv-footer">
+        <div>
+          <div>القائمة الحالية: <b id="footerPlaylist">StreamBox</b></div>
+          <div>تاريخ انتهاء الصلاحية: <b id="footerExpiry">غير محدود</b></div>
+        </div>
+        <div>v 2.1.0</div>
+      </footer>
+    </section>
 
-    @media (max-width: 900px) {
-      .video-screen { flex-direction: column; }
-      .player-drawer { width: 100%; height: 230px; border-left: none; border-top: 1px solid #1e2129; }
-      .multi-grid { grid-template-columns: 1fr; height: auto; }
-      .multi-slot { height: 240px; }
-    }
-    @media (max-width: 768px) {
-      .main { flex-direction: column; }
-      aside { width: 100%; flex-direction: row; overflow-x: auto; padding: 8px; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.06); }
-      aside .spacer { display: none; }
-      .grid-3, .grid-4 { grid-template-columns: 1fr; }
-      .poster-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-      .channel-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-    }
-  </style>
-</head>
-<body>
-
-  <div id="bgLayer"></div>
-  <div id="bgOverlay"></div>
-
-  <header>
-    <div class="logo-box">▶</div>
-    <div class="brand">XTREME<span> IPTV PRO</span></div>
-    <div class="header-right">
-      <span class="spinner" id="loadingSpinner"></span>
-      <button class="btn-ghost" id="headerRefreshBtn" title="Refresh Playlist">↻ Refresh</button>
-      <span>PLAYER</span>
-    </div>
-  </header>
-
-  <div class="main" id="mainLayout">
-    <aside id="sidebar"></aside>
-    <section class="content" id="contentArea"></section>
-  </div>
-
-  <!-- Single Video Player + Side Channel Drawer -->
-  <div class="video-screen" id="videoScreen" style="display:none;">
-    <div class="player-main">
-      <div class="player-topbar">
-        <button class="back-btn" id="backBtn">← Back</button>
-        <div class="player-title" id="videoTitle"></div>
-        <div class="player-actions">
-          <button class="btn-ghost" id="copyLinkBtn">📋 Copy Link</button>
-          <button class="btn-ghost" id="externalBtn">↗ External (VLC)</button>
-          <button class="btn-ghost" id="recordBtn">● Record</button>
-          <button class="btn-ghost" id="toggleDrawerBtn">☰ Channels</button>
+    <!-- ================= 3. واجهة المشغل الاحترافي ================= -->
+    <section id="playerView" class="browser-view hidden">
+      <div class="top-bar">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="btn btn-sec" onclick="backHome()">← الرئيسية</button>
+          <strong id="sectionTitle" style="font-size:18px;">البث المباشر</strong>
+        </div>
+        <div class="tab-bar">
+          <button id="tab-live" class="btn btn-sec" onclick="openSection('live')">مباشر</button>
+          <button id="tab-vod" class="btn btn-sec" onclick="openSection('vod')">أفلام</button>
+          <button id="tab-series" class="btn btn-sec" onclick="openSection('series')">مسلسلات</button>
+          <button id="tab-favorites" class="btn btn-sec" onclick="openSection('favorites')">★ المفضلة</button>
         </div>
       </div>
-      <div id="videoStatus"></div>
-      <video class="main-video" id="videoPlayer" controls autoplay playsinline></video>
+
+      <div class="browser-grid">
+        <aside class="side-pane">
+          <select id="catSelect" class="input"><option value="">كل التصنيفات</option></select>
+          <input id="searchInput" class="input" type="search" placeholder="بحث بالاسم..." />
+          <div id="chanList" class="chan-list"></div>
+        </aside>
+
+        <main class="player-pane">
+          <div id="playerStage" class="player-stage">
+            <video id="video" playsinline></video>
+            <div class="p-overlay-top">
+              <strong id="nowTitle">اختر قناة أو فيلماً للمشاهدة</strong>
+              <span id="liveBadge" style="background:#ff2e4c;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;" class="hidden">LIVE</span>
+            </div>
+            <div class="p-controls">
+              <input id="seekBar" class="seek-bar hidden" type="range" min="0" max="100" value="0" />
+              <div class="ctrl-row">
+                <div class="ctrl-group">
+                  <button class="c-btn" onclick="stepChannel(-1)">السابق</button>
+                  <button id="playBtn" class="c-btn" onclick="togglePlay()">▶</button>
+                  <button class="c-btn" onclick="stepChannel(1)">التالي</button>
+                  <button id="muteBtn" class="c-btn" onclick="toggleMute()">🔊</button>
+                  <input id="volBar" type="range" min="0" max="1" step="0.05" value="1" style="width:65px;accent-color:#fff;" />
+                  <span id="timeTxt" style="font-size:11px;color:#d8d0ee;">00:00</span>
+                </div>
+                <div class="ctrl-group">
+                  <select id="qualitySelect" class="c-select hidden"><option value="-1">جودة: تلقائي</option></select>
+                  <select id="speedSelect" class="c-select">
+                    <option value="1">1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                  </select>
+                  <button class="c-btn" onclick="el('playerStage').classList.toggle('cover')">مقاس</button>
+                  <button class="c-btn" onclick="togglePiP()">PiP</button>
+                  <button class="c-btn" onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="epgBar" class="epg-bar">
+            <div>
+              <div style="font-size:12px;color:#bfb6d9;">البرنامج الحالي / الحالة:</div>
+              <strong id="epgTxt">—</strong>
+            </div>
+            <button id="favCurrentBtn" class="btn btn-sec hidden" onclick="toggleCurrentFav()">★ إضافة للمفضلة</button>
+          </div>
+
+          <div id="detailsBox" class="info-grid hidden"></div>
+        </main>
+      </div>
+    </section>
+
+    <!-- ================= النوافذ المنبثقة ================= -->
+    <div id="playlistsModal" class="modal-bg hidden">
+      <div class="modal">
+        <div class="modal-head"><h3>قوائم التشغيل والمصادر</h3><button class="btn btn-sec" onclick="closeModal('playlistsModal')">✕</button></div>
+        <form id="playlistForm">
+          <div class="field"><label>اسم القائمة</label><input id="plName" class="input" placeholder="قائمتي" /></div>
+          <div class="field"><label>Xtream Host</label><input id="plHost" class="input" type="url" placeholder="http://server.com:8080" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label>Username</label><input id="plUser" class="input" /></div>
+            <div class="field"><label>Password</label><input id="plPass" class="input" /></div>
+          </div>
+          <div class="field"><label>أو رابط M3U</label><input id="plM3u" class="input" type="url" placeholder="http://..." /></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn" type="submit">حفظ وتفعيل</button>
+            <label for="localM3u" class="btn btn-sec">رفع ملف .m3u من الجهاز</label>
+            <input id="localM3u" type="file" accept=".m3u,.m3u8,.txt" class="hidden" />
+          </div>
+        </form>
+      </div>
     </div>
 
-    <div class="player-drawer" id="playerDrawer">
-      <input class="field" id="drawerSearch" placeholder="Search channels…" style="padding:8px 10px; font-size:13px;" />
-      <div class="drawer-list" id="drawerList"></div>
-    </div>
-  </div>
-
-  <!-- Add Playlist Modal -->
-  <div class="modal-backdrop" id="addModal">
-    <div class="modal">
-      <h3>Add Playlist</h3>
-      <div class="chips" id="modeChips">
-        <button class="chip selected" data-mode="M3U URL">M3U URL</button>
-        <button class="chip" data-mode="M3U File">Local File</button>
-        <button class="chip" data-mode="Paste M3U">Paste Text</button>
-        <button class="chip" data-mode="Xtream Codes">Xtream Codes</button>
-      </div>
-
-      <div id="m3uUrlBox">
-        <input class="field" id="m3uUrl" placeholder="M3U / M3U8 URL (https://...)" />
-        <div class="hint" style="margin-top:6px;">Saved locally after first download so it won't re-download unless you click Refresh.</div>
-      </div>
-
-      <div id="m3uFileBox" style="display:none;">
-        <input class="field" type="file" id="m3uFile" />
-        <div class="hint" style="margin-top:6px;">Select any .m3u / .m3u8 / .txt file. Saved permanently inside your browser/device storage.</div>
-      </div>
-
-      <div id="m3uPasteBox" style="display:none;">
-        <textarea class="field" id="m3uPaste" placeholder="#EXTM3U&#10;#EXTINF:-1,Channel Name&#10;http://example.com/live.m3u8"></textarea>
-      </div>
-
-      <div id="xtreamBox" style="display:none; flex-direction:column; gap:9px;">
-        <input class="field" id="xtServer" placeholder="Server URL (http://example.com:8080)" />
-        <input class="field" id="xtUser" placeholder="Username" />
-        <input class="field" id="xtPass" type="password" placeholder="Password" />
-        <input class="field" id="xtProxy" placeholder="Optional CORS Proxy prefix (leave empty for direct)" />
-      </div>
-
-      <div class="modal-actions">
-        <button class="text-btn" style="color:var(--muted)" id="cancelAddModal">CANCEL</button>
-        <button class="text-btn" style="color:var(--accent)" id="connectAddModal">CONNECT</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Generic Dialog -->
-  <div class="modal-backdrop" id="dialogModal">
-    <div class="modal">
-      <h3 id="dialogTitle"></h3>
-      <div id="dialogBody"></div>
-      <div class="modal-actions" id="dialogActions"></div>
-    </div>
-  </div>
-
-  <script>
-    const LS = {
-      MODE: "xtreme_mode",
-      M3U_URL: "xtreme_m3u_url",
-      XTREAM: "xtreme_xtream_cfg",
-      FAVS: "xtreme_favorites",
-      FMT: "xtreme_live_format",
-      PIN: "xtreme_parental_pin",
-      PROXY: "xtreme_cors_proxy",
-      BG_DIM: "xtreme_bg_dim"
-    };
-
-    /* IndexedDB for Unlimited Local Caching of Channels & Wallpaper */
-    const CacheDB = {
-      dbPromise: null,
-      open() {
-        if (this.dbPromise) return this.dbPromise;
-        this.dbPromise = new Promise((resolve, reject) => {
-          if (!window.indexedDB) { reject(new Error("IndexedDB unavailable")); return; }
-          const req = indexedDB.open("xtreme_iptv_db", 1);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains("store")) db.createObjectStore("store");
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-        return this.dbPromise;
-      },
-      async get(key) {
-        try {
-          const db = await this.open();
-          return await new Promise((resolve) => {
-            const tx = db.transaction("store", "readonly");
-            const req = tx.objectStore("store").get(key);
-            req.onsuccess = () => resolve(req.result ?? null);
-            req.onerror = () => resolve(null);
-          });
-        } catch (_) { return null; }
-      },
-      async set(key, value) {
-        try {
-          const db = await this.open();
-          return await new Promise((resolve) => {
-            const tx = db.transaction("store", "readwrite");
-            tx.objectStore("store").put(value, key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          });
-        } catch (_) { return false; }
-      },
-      async del(key) {
-        try {
-          const db = await this.open();
-          return await new Promise((resolve) => {
-            const tx = db.transaction("store", "readwrite");
-            tx.objectStore("store").delete(key);
-            tx.oncomplete = () => resolve(true);
-            tx.onerror = () => resolve(false);
-          });
-        } catch (_) { return false; }
-      }
-    };
-
-    const navItems = [
-      { id: "Home", icon: "⌂" },
-      { id: "Live TV", icon: "▣" },
-      { id: "Movies", icon: "▶" },
-      { id: "Series", icon: "▤" },
-      { id: "Multi-Screen", icon: "⊞" },
-      { id: "Favorites", icon: "★" },
-      { id: "Settings", icon: "⚙" }
-    ];
-
-    const state = {
-      section: "Home",
-      live: [],
-      movies: [],
-      series: [],
-      expDateText: "—",
-      maxConnections: "—",
-      accountStatus: "",
-      status: "Add an IPTV playlist to get started",
-      statusIsError: false,
-      showBanner: false,
-      favorites: new Set(JSON.parse(localStorage.getItem(LS.FAVS) || "[]")),
-      liveFormat: localStorage.getItem(LS.FMT) || "m3u8",
-      pin: localStorage.getItem(LS.PIN) || "",
-      corsProxy: localStorage.getItem(LS.PROXY) || "",
-      bgDim: localStorage.getItem(LS.BG_DIM) || "0.78",
-      pinUnlocked: false,
-      xtreamConfig: JSON.parse(localStorage.getItem(LS.XTREAM) || "null"),
-      selectedSeries: null,
-      seriesEpisodes: [],
-      selectedSeason: "All",
-      search: "",
-      category: "All",
-      savedScrollTop: 0,
-      modalMode: "M3U URL",
-      hls: null,
-      currentStreamUrl: "",
-      currentStreamName: "",
-      drawerOpen: true,
-      drawerSearch: "",
-      mediaRecorder: null,
-      recordedChunks: [],
-      recordTimerId: null,
-      recordSeconds: 0,
-      multiSlots: [
-        { item: null, muted: false, hls: null },
-        { item: null, muted: true, hls: null },
-        { item: null, muted: true, hls: null },
-        { item: null, muted: true, hls: null }
-      ]
-    };
-
-    const bgLayer = document.getElementById("bgLayer");
-    const sidebar = document.getElementById("sidebar");
-    const contentArea = document.getElementById("contentArea");
-    const mainLayout = document.getElementById("mainLayout");
-    const videoScreen = document.getElementById("videoScreen");
-    const videoPlayer = document.getElementById("videoPlayer");
-    const videoTitle = document.getElementById("videoTitle");
-    const videoStatus = document.getElementById("videoStatus");
-    const playerDrawer = document.getElementById("playerDrawer");
-    const drawerList = document.getElementById("drawerList");
-    const drawerSearchInput = document.getElementById("drawerSearch");
-    const loadingSpinner = document.getElementById("loadingSpinner");
-    const addModal = document.getElementById("addModal");
-    const dialogModal = document.getElementById("dialogModal");
-    const recordBtn = document.getElementById("recordBtn");
-
-    function applyBackground(dataUrl) {
-      document.documentElement.style.setProperty("--bg-dim", state.bgDim);
-      bgLayer.style.backgroundImage = dataUrl ? `url('${dataUrl}')` : "url('bg.jpg')";
-    }
-
-    function setLoading(flag) { loadingSpinner.classList.toggle("active", flag); }
-    function saveSafe(key, val) { try { localStorage.setItem(key, val); } catch (_) {} }
-    function saveFavorites() { saveSafe(LS.FAVS, JSON.stringify([...state.favorites])); }
-
-    async function saveCatalogToCache() {
-      await CacheDB.set("catalog", {
-        live: state.live,
-        movies: state.movies,
-        series: state.series,
-        expDateText: state.expDateText,
-        maxConnections: state.maxConnections,
-        accountStatus: state.accountStatus,
-        xtreamConfig: state.xtreamConfig,
-        savedAt: Date.now()
-      });
-    }
-
-    function setStatus(msg, isError = false, showBanner = true) {
-      state.status = msg;
-      state.statusIsError = isError;
-      state.showBanner = showBanner;
-    }
-
-    function toggleFavorite(id) {
-      if (state.favorites.has(id)) state.favorites.delete(id);
-      else state.favorites.add(id);
-      saveFavorites();
-      render();
-    }
-
-    function applyProxy(url) {
-      const p = (state.corsProxy || "").trim();
-      if (!p) return url;
-      return p.includes("?") ? p + encodeURIComponent(url) : p + url;
-    }
-
-    async function fetchText(url) {
-      const res = await fetch(applyProxy(url));
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.text();
-    }
-
-    async function fetchJson(url) {
-      return JSON.parse(await fetchText(url));
-    }
-
-    function readFileAsText(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(reader.error || new Error("Could not read file"));
-        reader.readAsText(file);
-      });
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(reader.error || new Error("Could not read image"));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function copyToClipboard(text) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (_) {}
-      const ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      let ok = false; try { ok = document.execCommand("copy"); } catch (_) {}
-      ta.remove();
-      return ok;
-    }
-
-    /* History / Hardware Back Button Handling */
-    let ignoringPop = false;
-    function pushNavState(tag) {
-      try { history.pushState({ tag }, ""); } catch (_) {}
-    }
-
-    window.addEventListener("popstate", () => {
-      if (ignoringPop) { ignoringPop = false; return; }
-      if (addModal.classList.contains("open")) { closeAddModal(); return; }
-      if (dialogModal.classList.contains("open")) { closeDialog(); return; }
-
-      if (videoScreen.style.display !== "none") {
-        closePlayerView(true);
-        return;
-      }
-      if (state.section === "Series" && state.selectedSeries) {
-        state.selectedSeries = null;
-        render();
-        return;
-      }
-      if (state.category !== "All") {
-        state.category = "All";
-        render();
-        return;
-      }
-      if (state.section !== "Home") {
-        state.section = "Home";
-        state.search = "";
-        render();
-        return;
-      }
-    });
-
-    function goBackStep() {
-      if (state.section === "Series" && state.selectedSeries) {
-        state.selectedSeries = null;
-        render();
-      } else if (state.category !== "All") {
-        state.category = "All";
-        render();
-      } else if (state.section !== "Home") {
-        state.section = "Home";
-        state.search = "";
-        render();
-      }
-    }
-
-    /* Sidebar */
-    function renderSidebar() {
-      sidebar.innerHTML = "";
-      navItems.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "nav-item" + (state.section === item.id ? " active" : "");
-        const iconSpan = document.createElement("span");
-        iconSpan.className = "icon"; iconSpan.textContent = item.icon;
-        const labelSpan = document.createElement("span");
-        labelSpan.textContent = item.id;
-        div.append(iconSpan, labelSpan);
-        div.onclick = () => navigateTo(item.id);
-        sidebar.appendChild(div);
-      });
-
-      const spacer = document.createElement("div"); spacer.className = "spacer";
-      sidebar.appendChild(spacer);
-
-      const addBtn = document.createElement("button");
-      addBtn.className = "btn-accent";
-      addBtn.textContent = "+ Add Playlist";
-      addBtn.onclick = openAddModal;
-      sidebar.appendChild(addBtn);
-    }
-
-    function navigateTo(section) {
-      if (section === "Settings" && state.pin && !state.pinUnlocked) {
-        promptPinUnlock(() => {
-          destroyMultiPlayers();
-          state.section = "Settings";
-          state.selectedSeries = null;
-          pushNavState("section");
-          render();
-        });
-        return;
-      }
-      if (state.section === "Multi-Screen" && section !== "Multi-Screen") {
-        destroyMultiPlayers();
-      }
-      state.section = section;
-      state.selectedSeries = null;
-      state.search = "";
-      state.category = "All";
-      if (section !== "Home") pushNavState("section");
-      render();
-    }
-
-    /* Refresh Playlist (Explicit network update) */
-    async function refreshPlaylist() {
-      const mode = localStorage.getItem(LS.MODE);
-      if (mode === "M3U_URL") {
-        const url = localStorage.getItem(LS.M3U_URL);
-        if (url) { await loadM3uUrl(url); return; }
-      } else if (mode === "XTREAM" && state.xtreamConfig) {
-        await loadXtream(state.xtreamConfig);
-        return;
-      } else if (state.live.length + state.movies.length + state.series.length > 0) {
-        setStatus("Saved local playlist is already up to date in device storage.", false, true);
-        render();
-        return;
-      }
-      setStatus("No remote playlist saved to refresh. Add a playlist first.", true, true);
-      render();
-    }
-
-    document.getElementById("headerRefreshBtn").onclick = refreshPlaylist;
-
-    /* Main Render */
-    function render() {
-      renderSidebar();
-      contentArea.innerHTML = "";
-
-      if (state.showBanner && state.status) {
-        const bar = document.createElement("div");
-        bar.className = "status-banner show" + (state.statusIsError ? " error" : "");
-        bar.textContent = state.status;
-        contentArea.appendChild(bar);
-      }
-
-      const totalCount = state.live.length + state.movies.length + state.series.length;
-
-      if (state.section === "Home") renderHome(totalCount);
-      else if (state.section === "Live TV") renderMediaSection("LIVE TV", "Your live channels", state.live, state.status, "channel");
-      else if (state.section === "Movies") renderMediaSection("MOVIES", "Your movie library", state.movies, totalCount === 0 ? state.status : "No movies found in this playlist.", "poster");
-      else if (state.section === "Series") {
-        if (state.selectedSeries) renderSeriesEpisodes();
-        else renderMediaSection("TV SERIES", "Your series library", state.series, totalCount === 0 ? state.status : "No series found (connect an Xtream playlist or series M3U).", "poster");
-      }
-      else if (state.section === "Multi-Screen") renderMultiScreen();
-      else if (state.section === "Favorites") {
-        const all = [...state.live, ...state.movies, ...state.series];
-        renderMediaSection("FAVORITES", "Your saved content", all.filter(i => state.favorites.has(i.id)), "Tap ★ on any channel, movie, or series to save it here.", "mixed");
-      }
-      else if (state.section === "Settings") renderSettings();
-    }
-
-    function renderHome(totalCount) {
-      const kicker = document.createElement("div"); kicker.className = "kicker"; kicker.textContent = "WELCOME BACK";
-      const h1 = document.createElement("h1"); h1.textContent = "Your entertainment hub.";
-      const sub = document.createElement("div"); sub.className = "subtitle"; sub.textContent = state.status;
-
-      const tilesGrid = document.createElement("div"); tilesGrid.className = "grid-3";
-      [
-        { title: "LIVE TV", sub: "Watch live channels", sym: "▣", target: "Live TV" },
-        { title: "MOVIES", sub: "Explore your movies", sym: "▶", target: "Movies" },
-        { title: "TV SERIES", sub: "Seasons & episodes", sym: "▤", target: "Series" }
-      ].forEach(t => {
-        const tile = document.createElement("div"); tile.className = "tile";
-        tile.innerHTML = `<div class="tile-symbol">${t.sym}</div><div><div class="tile-title">${t.title}</div><div class="tile-sub">${t.sub}</div></div>`;
-        tile.onclick = () => navigateTo(t.target);
-        tilesGrid.appendChild(tile);
-      });
-
-      const infoGrid = document.createElement("div"); infoGrid.className = "grid-4";
-      [
-        { label: "CHANNELS", val: String(totalCount) },
-        { label: "EXPIRES", val: state.expDateText },
-        { label: "CONNECTIONS", val: state.maxConnections },
-        { label: "PLAYER", val: "READY" }
-      ].forEach(c => {
-        const card = document.createElement("div"); card.className = "info-card";
-        const lbl = document.createElement("div"); lbl.className = "info-label"; lbl.textContent = c.label;
-        const val = document.createElement("div"); val.className = "info-val"; val.textContent = c.val;
-        card.append(lbl, val);
-        infoGrid.appendChild(card);
-      });
-
-      const banner = document.createElement("div");
-      banner.className = "banner";
-      banner.innerHTML = `
-        <div style="color:var(--accent); font-size:28px;">▤+</div>
-        <div style="flex:1;">
-          <div style="font-weight:700;">Connect your playlist</div>
-          <div class="tile-sub">Xtream Codes or M3U playlist</div>
+    <div id="settingsModal" class="modal-bg hidden">
+      <div class="modal">
+        <div class="modal-head"><h3>الإعدادات</h3><button class="btn btn-sec" onclick="closeModal('settingsModal')">✕</button></div>
+        <div class="field">
+          <label>رابط وسيط CORS Proxy (اختياري)</label>
+          <input id="setProxy" class="input" placeholder="https://your-worker.workers.dev/?url=" />
         </div>
-        <div style="color:var(--accent); font-size:22px;">›</div>
-      `;
-      banner.onclick = openAddModal;
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
+          <button class="btn btn-sec" onclick="closeModal('settingsModal');openModal('cloudModal')">قاعدة بيانات Supabase</button>
+          <button id="settingsAdminBtn" class="btn btn-sec hidden" onclick="closeModal('settingsModal');openAdminModal()">إدارة رموز التفعيل</button>
+        </div>
+      </div>
+    </div>
 
-      contentArea.append(kicker, h1, sub, tilesGrid, infoGrid, banner);
-    }
+    <div id="profileModal" class="modal-bg hidden">
+      <div class="modal">
+        <div class="modal-head"><h3>تفاصيل الحساب الموحد</h3><button class="btn btn-sec" onclick="closeModal('profileModal')">✕</button></div>
+        <div id="profileBody" style="line-height:2;font-size:14px;"></div>
+      </div>
+    </div>
 
-    /* Poster & Channel Cards */
-    function createPosterCard(item) {
-      const card = document.createElement("div"); card.className = "poster-card";
-      const imgWrap = document.createElement("div"); imgWrap.className = "poster-img-wrap";
+    <div id="cloudModal" class="modal-bg hidden">
+      <div class="modal">
+        <div class="modal-head"><h3>ربط قاعدة بيانات سحابية (Supabase)</h3><button class="btn btn-sec" onclick="closeModal('cloudModal')">✕</button></div>
+        <p class="muted">اتركها فارغة للعمل محلياً، أو أدخل بيانات مشروعك في Supabase لمشاركة الحسابات والرموز بين كل الأجهزة.</p>
+        <div class="field"><label>Supabase Project URL</label><input id="sbUrl" class="input" placeholder="https://xxxx.supabase.co" /></div>
+        <div class="field"><label>Supabase Anon Key</label><input id="sbKey" class="input" placeholder="eyJ..." /></div>
+        <button class="btn" onclick="saveCloud()">حفظ الاتصال</button>
+      </div>
+    </div>
 
-      const buildFallback = () => {
-        imgWrap.querySelectorAll("img, .poster-fallback").forEach(el => el.remove());
-        const fb = document.createElement("div"); fb.className = "poster-fallback";
-        const ic = document.createElement("div"); ic.className = "pf-icon"; ic.textContent = item.type === "SERIES" ? "▤" : "▶";
-        const tt = document.createElement("div"); tt.className = "pf-title"; tt.textContent = item.name;
-        fb.append(ic, tt);
-        imgWrap.prepend(fb);
-      };
+    <div id="adminModal" class="modal-bg hidden">
+      <div class="modal">
+        <div class="modal-head"><h3>لوحة المدير — إصدار رموز التفعيل</h3><button class="btn btn-sec" onclick="closeModal('adminModal')">✕</button></div>
+        <form id="adminCodeForm">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label>المدة (أيام)</label><input id="aDays" class="input" type="number" value="30" min="1" /></div>
+            <div class="field"><label>اسم الباقة / ملاحظة</label><input id="aNote" class="input" placeholder="عميل VIP" /></div>
+          </div>
+          <div class="field"><label>Xtream Host</label><input id="aHost" class="input" type="url" placeholder="http://server.com:8080" /></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div class="field"><label>Xtream Username</label><input id="aUser" class="input" /></div>
+            <div class="field"><label>Xtream Password</label><input id="aPass" class="input" /></div>
+          </div>
+          <div class="field"><label>أو رابط M3U</label><input id="aM3u" class="input" type="url" /></div>
+          <button class="btn" type="submit">إنشاء رمز التفعيل</button>
+        </form>
+        <div id="adminCodeRes" class="hidden" style="margin-top:12px;">
+          <div class="pre" id="adminCodeTxt"></div>
+          <button class="btn btn-sec" style="margin-top:8px;" onclick="navigator.clipboard?.writeText(el('adminCodeTxt').textContent)">نسخ الرمز</button>
+        </div>
+        <h4 style="margin:18px 0 8px;">الرموز المسجلة</h4>
+        <div id="adminCodesList"></div>
+      </div>
+    </div>
 
-      if (item.logo && /^https?:\/\//i.test(item.logo)) {
-        const img = document.createElement("img");
-        img.loading = "lazy"; img.alt = item.name; img.src = item.logo;
-        img.onerror = buildFallback;
-        imgWrap.appendChild(img);
-      } else buildFallback();
+    <script>
+      const DB_KEY = "sb_pro_db_v2";
+      const SESS_KEY = "sb_pro_sess_v2";
+      const CLOUD_KEY = "sb_pro_cloud_v2";
+      const FAV_KEY = "sb_pro_favs_v2";
+      const el = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-      const starBtn = document.createElement("button");
-      starBtn.className = "star-badge" + (state.favorites.has(item.id) ? " is-fav" : "");
-      starBtn.textContent = "★";
-      starBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(item.id); };
+      const state = { user: null, section: "live", items: [], filtered: [], episodes: [], adminCodes: [], curIdx: -1, curItem: null, hls: null, xtreamInfo: null };
 
-      const playBadge = document.createElement("div");
-      playBadge.className = "play-overlay";
-      playBadge.textContent = (item.type === "SERIES" && item.seriesId) ? "▤" : "▶";
-      imgWrap.append(starBtn, playBadge);
-
-      const meta = document.createElement("div"); meta.className = "poster-meta";
-      const titleEl = document.createElement("div"); titleEl.className = "poster-title"; titleEl.textContent = item.name;
-      meta.appendChild(titleEl);
-      if (item.category && item.category !== "All") {
-        const catEl = document.createElement("div"); catEl.className = "poster-cat"; catEl.textContent = item.category;
-        meta.appendChild(catEl);
+      function hashPass(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return (h >>> 0).toString(16);
+      }
+      function encodeToken(obj) {
+        const b = new TextEncoder().encode(JSON.stringify(obj));
+        let bin = ""; b.forEach((x) => (bin += String.fromCharCode(x)));
+        return "SB1-" + btoa(bin);
+      }
+      function decodeToken(s) {
+        const bin = atob(s.trim().replace(/^SB1-/, ""));
+        return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
+      }
+      function b64Decode(s) {
+        try { return new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0))); } catch { return s; }
       }
 
-      card.append(imgWrap, meta);
-      card.onclick = () => handleItemClick(item);
-      return card;
-    }
+      const getCloud = () => JSON.parse(localStorage.getItem(CLOUD_KEY) || '{"url":"","key":""}');
+      const getLocalDB = () => JSON.parse(localStorage.getItem(DB_KEY) || '{"users":[],"codes":[]}');
+      const saveLocalDB = (d) => localStorage.setItem(DB_KEY, JSON.stringify(d));
 
-    function createChannelCard(item) {
-      const card = document.createElement("div"); card.className = "channel-card";
-      const banner = document.createElement("div"); banner.className = "ch-banner";
-      const liveDot = document.createElement("span"); liveDot.className = "live-dot"; liveDot.textContent = "● LIVE";
-      banner.appendChild(liveDot);
-
-      const buildFallback = () => {
-        banner.querySelectorAll("img, .ch-fallback-icon").forEach(el => el.remove());
-        const ic = document.createElement("span"); ic.className = "ch-fallback-icon"; ic.textContent = "▣";
-        banner.appendChild(ic);
-      };
-
-      if (item.logo && /^https?:\/\//i.test(item.logo)) {
-        const img = document.createElement("img");
-        img.loading = "lazy"; img.alt = item.name; img.src = item.logo;
-        img.onerror = buildFallback;
-        banner.appendChild(img);
-      } else buildFallback();
-
-      const footer = document.createElement("div"); footer.className = "ch-footer";
-      const info = document.createElement("div"); info.className = "ch-info";
-      const nameEl = document.createElement("div"); nameEl.className = "ch-name"; nameEl.textContent = item.name;
-      info.appendChild(nameEl);
-      if (item.category && item.category !== "All") {
-        const catEl = document.createElement("div"); catEl.className = "ch-cat"; catEl.textContent = item.category;
-        info.appendChild(catEl);
-      }
-
-      const favBtn = document.createElement("button");
-      favBtn.className = "fav-btn" + (state.favorites.has(item.id) ? " is-fav" : "");
-      favBtn.textContent = "★";
-      favBtn.onclick = (e) => { e.stopPropagation(); toggleFavorite(item.id); };
-
-      footer.append(info, favBtn);
-      card.append(banner, footer);
-      card.onclick = () => handleItemClick(item);
-      return card;
-    }
-
-    function handleItemClick(item) {
-      if (item.type === "SERIES" && item.seriesId && state.xtreamConfig) openSeriesDetails(item);
-      else playStream(item.name, item.url);
-    }
-
-    function renderMediaSection(title, subtitle, items, emptyMsg, layoutType) {
-      const top = document.createElement("div"); top.className = "section-top";
-      const left = document.createElement("div"); left.className = "section-left";
-
-      const backBtn = document.createElement("button");
-      backBtn.className = "nav-back-btn";
-      backBtn.textContent = state.category !== "All" ? "← Back to Categories" : "← Back";
-      backBtn.onclick = goBackStep;
-
-      const titleWrap = document.createElement("div");
-      const h = document.createElement("h2"); h.textContent = state.category !== "All" ? `${title} • ${state.category}` : title;
-      const sub = document.createElement("div"); sub.className = "subtitle"; sub.style.marginBottom = "0"; sub.textContent = subtitle;
-      titleWrap.append(h, sub);
-      left.append(backBtn, titleWrap);
-
-      const actions = document.createElement("div");
-      actions.style.display = "flex"; actions.style.gap = "8px";
-      const refBtn = document.createElement("button"); refBtn.className = "btn-ghost"; refBtn.textContent = "↻ Refresh"; refBtn.onclick = refreshPlaylist;
-      const addBtn = document.createElement("button"); addBtn.className = "btn-ghost"; addBtn.textContent = "+ Add Playlist"; addBtn.onclick = openAddModal;
-      actions.append(refBtn, addBtn);
-
-      top.append(left, actions);
-      contentArea.appendChild(top);
-
-      if (items.length === 0) {
-        const box = document.createElement("div"); box.className = "empty-box";
-        const msg = document.createElement("div"); msg.style.color = "var(--muted)"; msg.textContent = emptyMsg;
-        const btn = document.createElement("button"); btn.className = "btn-accent"; btn.textContent = "Add Playlist"; btn.onclick = openAddModal;
-        box.append(msg, btn);
-        contentArea.appendChild(box);
-        return;
-      }
-
-      const searchInput = document.createElement("input");
-      searchInput.className = "search-box";
-      searchInput.placeholder = `Search ${title}…`;
-      searchInput.value = state.search;
-      searchInput.oninput = (e) => { state.search = e.target.value; renderGridOnly(); };
-      contentArea.appendChild(searchInput);
-
-      const categories = ["All", ...new Set(items.map(i => i.category).filter(c => c && c !== "All"))];
-      if (categories.length > 1) {
-        const catBar = document.createElement("div"); catBar.className = "cat-bar";
-        categories.forEach(cat => {
-          const pill = document.createElement("button");
-          pill.className = "cat-pill" + (state.category === cat ? " active" : "");
-          pill.textContent = cat;
-          pill.onclick = () => {
-            if (cat !== "All" && state.category === "All") pushNavState("category");
-            state.category = cat;
-            render();
-          };
-          catBar.appendChild(pill);
+      async function sbFetch(path, opt = {}) {
+        const c = getCloud();
+        if (!c.url || !c.key) return null;
+        const r = await fetch(`${c.url.replace(/\/+$/, "")}/rest/v1/${path}`, {
+          ...opt,
+          headers: { apikey: c.key, Authorization: `Bearer ${c.key}`, "Content-Type": "application/json", Prefer: "return=representation", ...(opt.headers || {}) }
         });
-        contentArea.appendChild(catBar);
+        if (!r.ok) throw new Error(await r.text());
+        return r.json();
       }
 
-      const container = document.createElement("div");
-      contentArea.appendChild(container);
-
-      function renderGridOnly() {
-        container.innerHTML = "";
-        const q = state.search.trim().toLowerCase();
-        const filtered = items.filter(item =>
-          (state.category === "All" || item.category === state.category) &&
-          (!q || item.name.toLowerCase().includes(q))
-        );
-        const cap = filtered.slice(0, 300);
-
-        if (layoutType === "poster") {
-          const grid = document.createElement("div"); grid.className = "poster-grid";
-          cap.forEach(item => grid.appendChild(createPosterCard(item)));
-          container.appendChild(grid);
-        } else if (layoutType === "channel") {
-          const grid = document.createElement("div"); grid.className = "channel-grid";
-          cap.forEach(item => grid.appendChild(createChannelCard(item)));
-          container.appendChild(grid);
-        } else {
-          const favMovies = cap.filter(i => i.type === "MOVIE" || i.type === "SERIES");
-          const favLive = cap.filter(i => i.type === "LIVE");
-          if (favMovies.length > 0) {
-            const lbl = document.createElement("div"); lbl.className = "section-subhead"; lbl.textContent = "Movies & Series";
-            const grid = document.createElement("div"); grid.className = "poster-grid";
-            favMovies.forEach(item => grid.appendChild(createPosterCard(item)));
-            container.append(lbl, grid);
-          }
-          if (favLive.length > 0) {
-            const lbl = document.createElement("div"); lbl.className = "section-subhead"; lbl.textContent = "Live TV Channels";
-            const grid = document.createElement("div"); grid.className = "channel-grid";
-            favLive.forEach(item => grid.appendChild(createChannelCard(item)));
-            container.append(lbl, grid);
-          }
+      async function dbFindUser(email) {
+        if (getCloud().url) {
+          const rows = await sbFetch(`sb_users?email=eq.${encodeURIComponent(email)}&limit=1`);
+          return rows[0] || null;
         }
-
-        if (filtered.length > 300) {
-          const note = document.createElement("div");
-          note.className = "subtitle"; note.style.marginTop = "14px";
-          note.textContent = `Showing first 300 of ${filtered.length} matches. Use Search to narrow down.`;
-          container.appendChild(note);
+        return getLocalDB().users.find((u) => u.email === email) || null;
+      }
+      async function dbHasAdmin() {
+        if (getCloud().url) {
+          const rows = await sbFetch("sb_users?role=eq.admin&limit=1");
+          return rows.length > 0;
         }
+        return getLocalDB().users.some((u) => u.role === "admin");
       }
-      renderGridOnly();
-    }
-
-    /* Series Episodes */
-    async function openSeriesDetails(seriesItem) {
-      state.section = "Series";
-      state.selectedSeries = seriesItem;
-      state.seriesEpisodes = [];
-      state.selectedSeason = "All";
-      pushNavState("series_ep");
-      render();
-      setLoading(true);
-      try {
-        const eps = await XtreamApi.loadSeriesEpisodes(state.xtreamConfig, seriesItem.seriesId);
-        state.seriesEpisodes = eps;
-        state.selectedSeason = eps.length > 0 ? eps[0].season : "All";
-      } catch (err) {
-        setStatus("Failed to load episodes: " + err.message, true, true);
+      async function dbSaveUser(user, isNew) {
+        if (getCloud().url) {
+          if (isNew) return sbFetch("sb_users", { method: "POST", body: JSON.stringify(user) });
+          return sbFetch(`sb_users?email=eq.${encodeURIComponent(user.email)}`, { method: "PATCH", body: JSON.stringify(user) });
+        }
+        const db = getLocalDB();
+        const idx = db.users.findIndex((u) => u.email === user.email);
+        if (idx > -1) db.users[idx] = user; else db.users.push(user);
+        saveLocalDB(db);
       }
-      setLoading(false);
-      render();
-    }
-
-    function renderSeriesEpisodes() {
-      const backBtn = document.createElement("button");
-      backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back to Series";
-      backBtn.onclick = () => { state.selectedSeries = null; render(); };
-
-      const h = document.createElement("h2"); h.style.marginTop = "10px"; h.textContent = state.selectedSeries.name;
-      contentArea.append(backBtn, h);
-
-      if (state.seriesEpisodes.length === 0) {
-        const msg = document.createElement("div"); msg.className = "subtitle"; msg.textContent = "No episodes loaded.";
-        contentArea.appendChild(msg);
-        return;
+      async function dbGetCodes() {
+        if (getCloud().url) return sbFetch("sb_codes?order=created_at.desc");
+        return getLocalDB().codes;
+      }
+      async function dbAddCode(row) {
+        if (getCloud().url) return sbFetch("sb_codes", { method: "POST", body: JSON.stringify(row) });
+        const db = getLocalDB(); db.codes.unshift(row); saveLocalDB(db);
+      }
+      async function dbMarkCode(code, patch) {
+        if (getCloud().url) return sbFetch(`sb_codes?code=eq.${encodeURIComponent(code)}`, { method: "PATCH", body: JSON.stringify(patch) });
+        const db = getLocalDB();
+        const c = db.codes.find((x) => x.code === code);
+        if (c) Object.assign(c, patch);
+        saveLocalDB(db);
       }
 
-      const seasons = [...new Set(state.seriesEpisodes.map(e => e.season))];
-      if (seasons.length > 1) {
-        const bar = document.createElement("div"); bar.className = "cat-bar"; bar.style.marginTop = "10px";
-        seasons.forEach(s => {
-          const pill = document.createElement("button");
-          pill.className = "cat-pill" + (state.selectedSeason === s ? " active" : "");
-          pill.textContent = "Season " + s;
-          pill.onclick = () => { state.selectedSeason = s; render(); };
-          bar.appendChild(pill);
-        });
-        contentArea.appendChild(bar);
+      function updateClock() {
+        const now = new Date();
+        el("clockTxt").textContent = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        el("dateTxt").textContent = now.toLocaleDateString("ar-EG", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
       }
+      setInterval(updateClock, 1000); updateClock();
 
-      const list = document.createElement("div"); list.className = "episode-list"; list.style.marginTop = "10px";
-      state.seriesEpisodes
-        .filter(e => state.selectedSeason === "All" || e.season === state.selectedSeason)
-        .forEach(ep => {
-          const row = document.createElement("div"); row.className = "episode-row";
-          const icon = document.createElement("span"); icon.textContent = "▶"; icon.style.color = "var(--accent)";
-          const title = document.createElement("div"); title.className = "ch-name"; title.textContent = ep.title;
-          row.append(icon, title);
-          row.onclick = () => playStream(`${state.selectedSeries.name} - ${ep.title}`, ep.url);
-          list.appendChild(row);
-        });
-      contentArea.appendChild(list);
-    }
-
-    /* 4-Screen Multi-View */
-    function destroyMultiPlayers() {
-      state.multiSlots.forEach(slot => {
-        if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
-      });
-    }
-
-    function renderMultiScreen() {
-      const hdr = document.createElement("div"); hdr.className = "multi-header";
-      const left = document.createElement("div"); left.className = "section-left";
-      const backBtn = document.createElement("button"); backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back"; backBtn.onclick = goBackStep;
-      const titleBox = document.createElement("div");
-      const h = document.createElement("h2"); h.textContent = "MULTI-SCREEN (4X)";
-      const sub = document.createElement("div"); sub.className = "subtitle"; sub.style.marginBottom = "0";
-      sub.textContent = state.maxConnections === "1"
-        ? "Warning: Your subscription allows 1 connection; playing 4 streams at once may disconnect."
-        : "Watch up to 4 live channels or videos simultaneously.";
-      titleBox.append(h, sub);
-      left.append(backBtn, titleBox);
-
-      const clearAllBtn = document.createElement("button");
-      clearAllBtn.className = "btn-ghost"; clearAllBtn.textContent = "✕ Clear All Screens";
-      clearAllBtn.onclick = () => { destroyMultiPlayers(); state.multiSlots.forEach(s => { s.item = null; }); render(); };
-      hdr.append(left, clearAllBtn);
-      contentArea.appendChild(hdr);
-
-      const grid = document.createElement("div"); grid.className = "multi-grid";
-      state.multiSlots.forEach((slot, idx) => {
-        const box = document.createElement("div"); box.className = "multi-slot";
-        const bar = document.createElement("div"); bar.className = "slot-bar";
-        const title = document.createElement("div"); title.className = "slot-title";
-        title.textContent = slot.item ? `${idx + 1}. ${slot.item.name}` : `Screen ${idx + 1} (Empty)`;
-
-        const pickBtn = document.createElement("button"); pickBtn.className = "slot-btn"; pickBtn.textContent = "Select";
-        pickBtn.onclick = () => openSlotPicker(idx);
-
-        const muteBtn = document.createElement("button"); muteBtn.className = "slot-btn";
-        muteBtn.textContent = slot.muted ? "🔇" : "🔊";
-
-        const clearBtn = document.createElement("button"); clearBtn.className = "slot-btn"; clearBtn.textContent = "✕";
-        clearBtn.onclick = () => {
-          if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
-          slot.item = null; render();
-        };
-
-        bar.append(title, pickBtn, muteBtn, clearBtn);
-        const vWrap = document.createElement("div"); vWrap.className = "slot-video-wrap";
-
-        if (slot.item) {
-          const vid = document.createElement("video");
-          vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.muted = slot.muted;
-          muteBtn.onclick = () => { slot.muted = !slot.muted; vid.muted = slot.muted; muteBtn.textContent = slot.muted ? "🔇" : "🔊"; };
-          vWrap.appendChild(vid); box.append(bar, vWrap); grid.appendChild(box);
-
-          if (slot.hls) { slot.hls.destroy(); slot.hls = null; }
-          const url = slot.item.url, lower = url.toLowerCase();
-          if (window.Hls && Hls.isSupported() && (lower.includes(".m3u8") || lower.includes("/live/"))) {
-            const hls = new Hls(); hls.loadSource(url); hls.attachMedia(vid); slot.hls = hls;
-          } else vid.src = url;
-        } else {
-          muteBtn.style.display = "none"; clearBtn.style.display = "none";
-          const cta = document.createElement("div"); cta.className = "slot-empty-cta"; cta.textContent = "+ Click to choose channel";
-          cta.onclick = () => openSlotPicker(idx);
-          vWrap.appendChild(cta); box.append(bar, vWrap); grid.appendChild(box);
+      let navIdx = 0;
+      document.addEventListener("keydown", (e) => {
+        if (!el("homeView").classList.contains("hidden")) {
+          const tiles = [...document.querySelectorAll(".tv-tile")];
+          if (["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) {
+            e.preventDefault();
+            navIdx = (navIdx + (e.key === "ArrowLeft" || e.key === "ArrowDown" ? 1 : -1) + tiles.length) % tiles.length;
+            tiles.forEach((t, i) => t.classList.toggle("focused", i === navIdx));
+            tiles[navIdx].focus();
+          } else if (e.key === "Enter" && document.activeElement?.classList.contains("tv-tile")) {
+            document.activeElement.click();
+          }
+        } else if (!el("playerView").classList.contains("hidden") && document.activeElement.tagName !== "INPUT") {
+          if (e.key === " ") { e.preventDefault(); togglePlay(); }
+          if (e.key.toLowerCase() === "f") toggleFullscreen();
+          if (e.key.toLowerCase() === "m") toggleMute();
         }
       });
 
-      contentArea.appendChild(grid);
-    }
-
-    function openSlotPicker(slotIndex) {
-      const pool = [...state.live, ...state.movies];
-      const wrap = document.createElement("div");
-      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "10px";
-
-      if (pool.length === 0) {
-        const msg = document.createElement("div"); msg.className = "hint";
-        msg.textContent = "Load a playlist first to pick channels for Multi-Screen.";
-        wrap.appendChild(msg);
-        openDialog(`Screen ${slotIndex + 1}`, wrap, [{ label: "CLOSE", accent: true, onClick: closeDialog }]);
-        return;
+      function switchAuth(w) {
+        el("authAlert").classList.add("hidden");
+        el("loginForm").classList.toggle("hidden", w !== "login");
+        el("regForm").classList.toggle("hidden", w !== "register");
+        el("setupForm").classList.toggle("hidden", w !== "setup");
       }
+      function authErr(msg) { el("authAlert").textContent = msg; el("authAlert").classList.remove("hidden"); }
 
-      const search = document.createElement("input"); search.className = "field"; search.placeholder = "Search channels…";
-      const list = document.createElement("div");
-      list.style.maxHeight = "320px"; list.style.overflowY = "auto";
-      list.style.display = "flex"; list.style.flexDirection = "column"; list.style.gap = "6px";
-
-      const populate = (q) => {
-        list.innerHTML = "";
-        const term = q.trim().toLowerCase();
-        pool.filter(i => !term || i.name.toLowerCase().includes(term)).slice(0, 120).forEach(item => {
-          const row = document.createElement("div"); row.className = "drawer-item";
-          const name = document.createElement("div"); name.className = "drawer-item-name"; name.textContent = item.name;
-          row.appendChild(name);
-          row.onclick = () => {
-            if (state.multiSlots[slotIndex].hls) { state.multiSlots[slotIndex].hls.destroy(); state.multiSlots[slotIndex].hls = null; }
-            state.multiSlots[slotIndex].item = item;
-            closeDialog(); render();
-          };
-          list.appendChild(row);
-        });
-      };
-      search.oninput = (e) => populate(e.target.value); populate("");
-      wrap.append(search, list);
-      openDialog(`Select Channel for Screen ${slotIndex + 1}`, wrap, [{ label: "CANCEL", onClick: closeDialog }]);
-    }
-
-    /* Settings */
-    function renderSettings() {
-      const top = document.createElement("div"); top.className = "section-left"; top.style.marginBottom = "12px";
-      const backBtn = document.createElement("button"); backBtn.className = "nav-back-btn"; backBtn.textContent = "← Back"; backBtn.onclick = goBackStep;
-      const h = document.createElement("h2"); h.textContent = "SETTINGS";
-      top.append(backBtn, h);
-      const sub = document.createElement("div"); sub.className = "subtitle";
-      sub.textContent = state.accountStatus || "Customize your player experience.";
-      contentArea.append(top, sub);
-
-      const items = [
-        { title: "Playlist Manager", sub: "Add or switch playlist", fn: openAddModal },
-        { title: "Refresh Playlist", sub: "Reload channels from internet source", fn: refreshPlaylist },
-        { title: "Background Wallpaper", sub: "Choose background photo & darkness", fn: openWallpaperDialog },
-        { title: "Player & Proxy Settings", sub: `Live format: .${state.liveFormat}${state.corsProxy ? " • Proxy active" : ""}`, fn: openPlayerSettingsDialog },
-        { title: "Parental Control", sub: state.pin ? "PIN active" : "Not set", fn: openPinSetupDialog },
-        { title: "Clear Saved Playlist", sub: "Remove cached channels & login", fn: clearSavedPlaylist },
-        { title: "About XTREME IPTV PRO", sub: "Web Player v2.2.0", fn: openAboutDialog }
-      ];
-
-      items.forEach(it => {
-        const row = document.createElement("div"); row.className = "setting-row";
-        const left = document.createElement("div");
-        const t = document.createElement("div"); t.textContent = it.title;
-        const s = document.createElement("div"); s.className = "setting-sub"; s.textContent = it.sub;
-        left.append(t, s);
-        const arrow = document.createElement("span"); arrow.textContent = "›"; arrow.style.color = "var(--muted)"; arrow.style.fontSize = "20px";
-        row.append(left, arrow);
-        row.onclick = it.fn;
-        contentArea.appendChild(row);
-      });
-    }
-
-    /* Single Video Player & Side Drawer */
-    function renderPlayerDrawer() {
-      drawerList.innerHTML = "";
-      // Show channels from current selected bouquet first!
-      const sourceList = state.section === "Movies" ? state.movies
-        : state.section === "Favorites" ? [...state.live, ...state.movies].filter(i => state.favorites.has(i.id))
-        : state.live.length > 0 ? state.live : state.movies;
-
-      const bouquetFiltered = state.category !== "All"
-        ? sourceList.filter(i => i.category === state.category)
-        : sourceList;
-
-      const q = state.drawerSearch.trim().toLowerCase();
-      (bouquetFiltered.length > 0 ? bouquetFiltered : sourceList)
-        .filter(i => !q || i.name.toLowerCase().includes(q))
-        .slice(0, 200)
-        .forEach(item => {
-          const row = document.createElement("div");
-          row.className = "drawer-item" + (item.url === state.currentStreamUrl ? " playing" : "");
-          if (item.logo && /^https?:\/\//i.test(item.logo)) {
-            const img = document.createElement("img"); img.loading = "lazy"; img.src = item.logo;
-            img.onerror = () => img.remove();
-            row.appendChild(img);
-          }
-          const name = document.createElement("div"); name.className = "drawer-item-name"; name.textContent = item.name;
-          row.appendChild(name);
-          row.onclick = () => playStream(item.name, item.url, true);
-          drawerList.appendChild(row);
-        });
-    }
-
-    drawerSearchInput.oninput = (e) => { state.drawerSearch = e.target.value; renderPlayerDrawer(); };
-    document.getElementById("toggleDrawerBtn").onclick = () => {
-      state.drawerOpen = !state.drawerOpen;
-      playerDrawer.classList.toggle("hidden", !state.drawerOpen);
-    };
-
-    document.getElementById("copyLinkBtn").onclick = async () => {
-      if (!state.currentStreamUrl) return;
-      const ok = await copyToClipboard(state.currentStreamUrl);
-      videoStatus.className = ok ? "ok-text" : "err-text";
-      videoStatus.textContent = ok ? "Stream URL copied to clipboard!" : "Could not copy URL automatically.";
-    };
-
-    document.getElementById("externalBtn").onclick = async () => {
-      if (!state.currentStreamUrl) return;
-      await copyToClipboard(state.currentStreamUrl);
-      videoStatus.className = "ok-text";
-      videoStatus.textContent = "Opening VLC (and URL copied to clipboard for MX Player / other players)…";
-      window.location.href = "vlc://" + state.currentStreamUrl;
-    };
-
-    function stopRecording() {
-      if (state.recordTimerId) { clearInterval(state.recordTimerId); state.recordTimerId = null; }
-      if (state.mediaRecorder && state.mediaRecorder.state !== "inactive") state.mediaRecorder.stop();
-      recordBtn.classList.remove("recording");
-      recordBtn.textContent = "● Record";
-    }
-
-    recordBtn.onclick = () => {
-      if (state.mediaRecorder && state.mediaRecorder.state === "recording") { stopRecording(); return; }
-      const getStream = videoPlayer.captureStream || videoPlayer.mozCaptureStream;
-      if (!getStream) {
-        videoStatus.className = "err-text"; videoStatus.textContent = "Your browser does not support video stream recording (captureStream).";
-        return;
-      }
-      try {
-        const mediaStream = getStream.call(videoPlayer);
-        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus") ? "video/webm;codecs=vp8,opus" : "video/webm";
-        const recorder = new MediaRecorder(mediaStream, { mimeType: mime });
-        state.recordedChunks = [];
-        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) state.recordedChunks.push(e.data); };
-        recorder.onstop = () => {
-          if (state.recordedChunks.length === 0) return;
-          const blob = new Blob(state.recordedChunks, { type: "video/webm" });
-          const dlUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          const safeName = (state.currentStreamName || "stream").replace(/[^a-z0-9_-]/gi, "_");
-          a.href = dlUrl; a.download = `${safeName}_${Date.now()}.webm`;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
-          videoStatus.className = "ok-text"; videoStatus.textContent = "Recording saved as .webm file!";
-        };
-        recorder.start(1000);
-        state.mediaRecorder = recorder;
-        state.recordSeconds = 0;
-        recordBtn.classList.add("recording");
-        recordBtn.textContent = "■ Stop (00:00)";
-        state.recordTimerId = setInterval(() => {
-          state.recordSeconds++;
-          const m = String(Math.floor(state.recordSeconds / 60)).padStart(2, "0");
-          const s = String(state.recordSeconds % 60).padStart(2, "0");
-          recordBtn.textContent = `■ Stop (${m}:${s})`;
-        }, 1000);
-        videoStatus.className = "ok-text"; videoStatus.textContent = "Recording started…";
-      } catch (err) {
-        videoStatus.className = "err-text";
-        videoStatus.textContent = "Recording blocked by browser CORS security on this stream (use a CORS-enabled stream/proxy or local file).";
-      }
-    };
-
-    function playStream(title, url, isSwitchingInsidePlayer = false) {
-      destroyMultiPlayers();
-      stopRecording();
-      if (!isSwitchingInsidePlayer) {
-        state.savedScrollTop = contentArea.scrollTop;
-        pushNavState("player");
-      }
-      state.currentStreamUrl = url;
-      state.currentStreamName = title;
-
-      mainLayout.style.display = "none";
-      videoScreen.style.display = "flex";
-      videoTitle.textContent = title;
-      videoStatus.textContent = "";
-      playerDrawer.classList.toggle("hidden", !state.drawerOpen);
-      renderPlayerDrawer();
-
-      if (state.hls) { state.hls.destroy(); state.hls = null; }
-      videoPlayer.removeAttribute("src");
-      videoPlayer.load();
-
-      const lower = url.toLowerCase();
-      if (window.Hls && Hls.isSupported() && (lower.includes(".m3u8") || lower.includes("/live/"))) {
-        const hls = new Hls();
-        hls.loadSource(url);
-        hls.attachMedia(videoPlayer);
-        hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) {
-            videoStatus.className = "err-text";
-            videoStatus.textContent = "Stream playback error (CORS blocked, offline stream, or unsupported .ts format in browser).";
-          }
-        });
-        state.hls = hls;
-      } else {
-        videoPlayer.src = url;
-        videoPlayer.onerror = () => {
-          videoStatus.className = "err-text";
-          videoStatus.textContent = "Browser cannot play this stream directly (unsupported codec, Mixed Content HTTP/HTTPS, or CORS).";
-        };
-      }
-    }
-
-    function closePlayerView(fromPop = false) {
-      stopRecording();
-      if (state.hls) { state.hls.destroy(); state.hls = null; }
-      videoPlayer.pause();
-      videoPlayer.removeAttribute("src");
-      videoScreen.style.display = "none";
-      mainLayout.style.display = "flex";
-      // Restores the exact selected category (الباقة) & scroll position!
-      contentArea.scrollTop = state.savedScrollTop || 0;
-      if (!fromPop && history.state && history.state.tag === "player") {
-        ignoringPop = true;
-        try { history.back(); } catch (_) { ignoringPop = false; }
-      }
-    }
-
-    document.getElementById("backBtn").onclick = () => closePlayerView(false);
-
-    /* Robust M3U Parser */
-    function parseM3u(text) {
-      const cleanText = String(text || "").replace(/^\uFEFF/, "");
-      const lines = cleanText.split(/\r\n|\r|\n/);
-      const live = [], movies = [], series = [];
-      let nextName = null, nextGroup = "General", nextLogo = "";
-
-      for (const raw of lines) {
-        const line = raw.trim();
-        if (!line) continue;
-
-        if (line.toUpperCase().startsWith("#EXTINF")) {
-          const comma = line.lastIndexOf(",");
-          let parsedName = comma !== -1 ? line.slice(comma + 1).trim() : "";
-          if (!parsedName) {
-            const tvgName = line.match(/tvg-name="([^"]*)"/i);
-            if (tvgName && tvgName[1].trim()) parsedName = tvgName[1].trim();
-          }
-          nextName = parsedName || "Unknown channel";
-
-          const grpMatch = line.match(/group-title="([^"]*)"/i);
-          nextGroup = (grpMatch && grpMatch[1].trim()) ? grpMatch[1].trim() : "General";
-
-          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-          nextLogo = logoMatch ? logoMatch[1].trim() : "";
-        } else if (!line.startsWith("#")) {
-          const looksLikeUrl = /^(https?|rtmp|rtsp|udp|mms):\/\//i.test(line);
-          if (nextName !== null || looksLikeUrl) {
-            const name = nextName !== null
-              ? nextName
-              : (line.split("/").pop()?.split("?")[0] || "Stream");
-            const lower = line.toLowerCase();
-            const isSeries = /\/series\//i.test(lower) || /s\d{1,2}\s*e\d{1,2}/i.test(name);
-            const isMovie = !isSeries && (/\.(mp4|mkv|avi|mov)(\?|$)/i.test(lower) || /\/movie\//i.test(lower));
-            const type = isSeries ? "SERIES" : isMovie ? "MOVIE" : "LIVE";
-            const item = { id: line, name, url: line, category: nextGroup, logo: nextLogo, type };
-
-            if (type === "SERIES") series.push(item);
-            else if (type === "MOVIE") movies.push(item);
-            else live.push(item);
-
-            nextName = null; nextGroup = "General"; nextLogo = "";
-          }
-        }
-      }
-      return { live, movies, series };
-    }
-
-    async function applyM3uText(text, labelPrefix = "Loaded") {
-      const parsed = parseM3u(text);
-      const total = parsed.live.length + parsed.movies.length + parsed.series.length;
-      if (total === 0) {
-        setStatus("No channels found inside this file/text. Make sure it contains valid M3U #EXTINF entries or stream URLs.", true, true);
-        render();
-        return false;
-      }
-      state.live = parsed.live;
-      state.movies = parsed.movies;
-      state.series = parsed.series;
-      state.xtreamConfig = null;
-      state.expDateText = "M3U";
-      state.maxConnections = "—";
-      state.accountStatus = "M3U Playlist Loaded (Saved Locally)";
-      setStatus(`${labelPrefix} & saved locally: ${parsed.live.length} Live, ${parsed.movies.length} Movies, ${parsed.series.length} Series`, false, true);
-
-      await saveCatalogToCache();
-
-      if (parsed.live.length > 0) state.section = "Live TV";
-      else if (parsed.movies.length > 0) state.section = "Movies";
-      else state.section = "Series";
-
-      state.search = "";
-      state.category = "All";
-      pushNavState("section");
-      render();
-      return true;
-    }
-
-    const XtreamApi = {
-      normalize(server) {
-        const clean = server.trim().replace(/\/+$/, "");
-        return /^https?:\/\//i.test(clean) ? clean : "http://" + clean;
-      },
-      async catMap(base, action) {
+      el("setupForm").onsubmit = async (e) => {
+        e.preventDefault();
         try {
-          const arr = await fetchJson(`${base}&action=${action}`);
-          const map = {};
-          if (Array.isArray(arr)) arr.forEach(c => { map[String(c.category_id)] = c.category_name || "General"; });
-          return map;
-        } catch (_) { return {}; }
-      },
-      async loadCatalog(cfg) {
-        const server = this.normalize(cfg.server);
-        const u = encodeURIComponent(cfg.username);
-        const p = encodeURIComponent(cfg.password);
-        const base = `${server}/player_api.php?username=${u}&password=${p}`;
-
-        const auth = await fetchJson(base);
-        if (!auth.user_info || Number(auth.user_info.auth) !== 1) throw new Error("Invalid Xtream username or password");
-
-        let expDateText = "Unlimited";
-        if (auth.user_info.exp_date && Number(auth.user_info.exp_date) > 0) {
-          expDateText = new Date(Number(auth.user_info.exp_date) * 1000).toLocaleDateString();
-        }
-        const maxConnections = String(auth.user_info.max_connections || "1");
-        const accountStatus = `Account: ${auth.user_info.status || "Active"} • Expires: ${expDateText} • Max Connections: ${maxConnections}`;
-
-        const [liveCats, vodCats, seriesCats] = await Promise.all([
-          this.catMap(base, "get_live_categories"),
-          this.catMap(base, "get_vod_categories"),
-          this.catMap(base, "get_series_categories")
-        ]);
-
-        const [liveArr, vodArr, seriesArr] = await Promise.all([
-          fetchJson(`${base}&action=get_live_streams`).catch(() => []),
-          fetchJson(`${base}&action=get_vod_streams`).catch(() => []),
-          fetchJson(`${base}&action=get_series`).catch(() => [])
-        ]);
-
-        const fmt = state.liveFormat || "m3u8";
-        const live = (Array.isArray(liveArr) ? liveArr : []).map(o => ({
-          id: "live_" + o.stream_id,
-          name: o.name || "Channel " + o.stream_id,
-          url: `${server}/live/${u}/${p}/${o.stream_id}.${fmt}`,
-          category: liveCats[String(o.category_id)] || "Live TV",
-          logo: o.stream_icon || "",
-          type: "LIVE"
-        }));
-
-        const movies = (Array.isArray(vodArr) ? vodArr : []).map(o => ({
-          id: "vod_" + o.stream_id,
-          name: o.name || "Movie " + o.stream_id,
-          url: `${server}/movie/${u}/${p}/${o.stream_id}.${o.container_extension || "mp4"}`,
-          category: vodCats[String(o.category_id)] || "Movies",
-          logo: o.stream_icon || "",
-          type: "MOVIE"
-        }));
-
-        const series = (Array.isArray(seriesArr) ? seriesArr : []).map(o => ({
-          id: "series_" + o.series_id,
-          name: o.name || "Series " + o.series_id,
-          url: "",
-          category: seriesCats[String(o.category_id)] || "Series",
-          logo: o.cover || "",
-          seriesId: String(o.series_id),
-          type: "SERIES"
-        }));
-
-        return { live, movies, series, accountStatus, expDateText, maxConnections };
-      },
-      async loadSeriesEpisodes(cfg, seriesId) {
-        const server = this.normalize(cfg.server);
-        const u = encodeURIComponent(cfg.username);
-        const p = encodeURIComponent(cfg.password);
-        const data = await fetchJson(`${server}/player_api.php?username=${u}&password=${p}&action=get_series_info&series_id=${seriesId}`);
-        const epsObj = data.episodes || {};
-        const list = [];
-        Object.keys(epsObj).forEach(season => {
-          const arr = epsObj[season];
-          if (!Array.isArray(arr)) return;
-          arr.forEach((ep, idx) => {
-            const ext = ep.container_extension || "mp4";
-            list.push({
-              id: String(ep.id),
-              season: String(season),
-              title: ep.title || `Episode ${ep.episode_num || idx + 1}`,
-              url: `${server}/series/${u}/${p}/${ep.id}.${ext}`
-            });
-          });
-        });
-        return list;
-      }
-    };
-
-    /* Playlist Actions */
-    async function loadM3uUrl(url) {
-      setLoading(true);
-      setStatus("Loading M3U playlist…", false, true);
-      render();
-      try {
-        const text = await fetchText(url);
-        if (await applyM3uText(text, "Loaded from URL")) {
-          saveSafe(LS.MODE, "M3U_URL");
-          saveSafe(LS.M3U_URL, url);
-        }
-      } catch (err) {
-        setStatus("Could not load URL in browser (CORS or network error). Download the .m3u file and use Local File or Paste Text.", true, true);
-        render();
-      }
-      setLoading(false);
-    }
-
-    async function loadXtream(cfg) {
-      setLoading(true);
-      setStatus("Connecting to Xtream server…", false, true);
-      render();
-      try {
-        const res = await XtreamApi.loadCatalog(cfg);
-        state.live = res.live; state.movies = res.movies; state.series = res.series;
-        state.accountStatus = res.accountStatus;
-        state.expDateText = res.expDateText;
-        state.maxConnections = res.maxConnections;
-        state.xtreamConfig = cfg;
-        setStatus(`Connected & saved locally • Exp: ${res.expDateText} • ${res.live.length} Live, ${res.movies.length} Movies, ${res.series.length} Series`, false, true);
-        saveSafe(LS.MODE, "XTREAM"); saveSafe(LS.XTREAM, JSON.stringify(cfg));
-        await saveCatalogToCache();
-
-        if (res.live.length > 0) state.section = "Live TV";
-        else if (res.movies.length > 0) state.section = "Movies";
-        else if (res.series.length > 0) state.section = "Series";
-        state.category = "All";
-        pushNavState("section");
-      } catch (err) {
-        setStatus("Xtream connection failed: " + err.message + " (note: browser CORS may block direct HTTP servers).", true, true);
-      }
-      setLoading(false);
-      render();
-    }
-
-    async function clearSavedPlaylist() {
-      destroyMultiPlayers();
-      [LS.MODE, LS.M3U_URL, LS.XTREAM].forEach(k => localStorage.removeItem(k));
-      await CacheDB.del("catalog");
-      state.live = []; state.movies = []; state.series = [];
-      state.xtreamConfig = null; state.accountStatus = "";
-      state.expDateText = "—"; state.maxConnections = "—";
-      state.category = "All";
-      setStatus("Saved channels cleared. Add a new playlist to get started.", false, true);
-      render();
-    }
-
-    /* Modals */
-    function openAddModal() {
-      if (state.corsProxy) document.getElementById("xtProxy").value = state.corsProxy;
-      addModal.classList.add("open");
-    }
-    function closeAddModal() { addModal.classList.remove("open"); }
-    document.getElementById("cancelAddModal").onclick = closeAddModal;
-    addModal.onclick = (e) => { if (e.target === addModal) closeAddModal(); };
-
-    document.querySelectorAll("#modeChips .chip").forEach(chip => {
-      chip.onclick = () => {
-        document.querySelectorAll("#modeChips .chip").forEach(c => c.classList.remove("selected"));
-        chip.classList.add("selected");
-        state.modalMode = chip.dataset.mode;
-        document.getElementById("m3uUrlBox").style.display = state.modalMode === "M3U URL" ? "block" : "none";
-        document.getElementById("m3uFileBox").style.display = state.modalMode === "M3U File" ? "block" : "none";
-        document.getElementById("m3uPasteBox").style.display = state.modalMode === "Paste M3U" ? "block" : "none";
-        document.getElementById("xtreamBox").style.display = state.modalMode === "Xtream Codes" ? "flex" : "none";
+          if (await dbHasAdmin()) return authErr("حساب المدير موجود بالفعل.");
+          const email = el("sEmail").value.trim().toLowerCase();
+          await dbSaveUser({ email, name: "المدير", role: "admin", pass_hash: hashPass(el("sPass").value), expires_at: null, payload: { name: "المدير" } }, true);
+          localStorage.setItem(SESS_KEY, email);
+          boot();
+        } catch (err) { authErr("خطأ: " + err.message); }
       };
-    });
 
-    document.getElementById("connectAddModal").onclick = async () => {
-      if (state.modalMode === "M3U URL") {
-        const url = document.getElementById("m3uUrl").value.trim();
-        if (!/^https?:\/\//i.test(url)) { alert("URL must start with http:// or https://"); return; }
-        closeAddModal();
-        await loadM3uUrl(url);
-      } else if (state.modalMode === "M3U File") {
-        const file = document.getElementById("m3uFile").files[0];
-        if (!file) { alert("Please select a file first"); return; }
-        closeAddModal();
-        setLoading(true);
+      el("loginForm").onsubmit = async (e) => {
+        e.preventDefault();
         try {
-          const text = await readFileAsText(file);
-          if (await applyM3uText(text, `Loaded (${file.name})`)) {
-            saveSafe(LS.MODE, "M3U_FILE");
-          }
-        } catch (err) {
-          setStatus("Could not read file: " + err.message, true, true);
-          render();
-        }
-        setLoading(false);
-      } else if (state.modalMode === "Paste M3U") {
-        const text = document.getElementById("m3uPaste").value.trim();
-        if (!text) { alert("Please paste your M3U playlist text"); return; }
-        closeAddModal();
-        if (await applyM3uText(text, "Loaded from text")) {
-          saveSafe(LS.MODE, "M3U_FILE");
-        }
-      } else {
-        const server = document.getElementById("xtServer").value.trim();
-        const username = document.getElementById("xtUser").value.trim();
-        const password = document.getElementById("xtPass").value;
-        const proxy = document.getElementById("xtProxy").value.trim();
-        if (!server || !username || !password) { alert("Fill server, username and password"); return; }
-        state.corsProxy = proxy; saveSafe(LS.PROXY, proxy);
-        closeAddModal();
-        await loadXtream({ server, username, password });
+          const u = await dbFindUser(el("lEmail").value.trim().toLowerCase());
+          if (!u || u.pass_hash !== hashPass(el("lPass").value)) return authErr("بيانات الدخول غير صحيحة.");
+          localStorage.setItem(SESS_KEY, u.email);
+          boot();
+        } catch (err) { authErr("خطأ في الاتصال: " + err.message); }
+      };
+
+      el("regForm").onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          const email = el("rEmail").value.trim().toLowerCase();
+          if (await dbFindUser(email)) return authErr("البريد مسجل مسبقاً.");
+          const codeStr = el("rCode").value.trim();
+          const codes = await dbGetCodes();
+          const found = codes.find((c) => c.code === codeStr);
+          let data;
+          if (found) {
+            if (found.revoked || found.used_by) return authErr("الرمز مستخدم أو ملغى.");
+            data = found.payload || found;
+            await dbMarkCode(codeStr, { used_by: email });
+          } else if (codeStr.startsWith("SB1-")) {
+            data = decodeToken(codeStr);
+          } else return authErr("رمز التفعيل غير صالح.");
+
+          const expires_at = new Date(Date.now() + Math.max(1, Number(data.days || 30)) * 86400000).toISOString();
+          await dbSaveUser({
+            email, name: el("rName").value.trim(), role: "user",
+            pass_hash: hashPass(el("rPass").value), expires_at,
+            payload: { note: data.note || "StreamBox", xtream: data.xtream || null, m3uUrl: data.m3uUrl || "", proxy: "" }
+          }, true);
+          localStorage.setItem(SESS_KEY, email);
+          boot();
+        } catch (err) { authErr("تعذر التفعيل: " + err.message); }
+      };
+
+      function logout() { localStorage.removeItem(SESS_KEY); location.reload(); }
+      function openModal(id) { el(id).classList.remove("hidden"); }
+      function closeModal(id) { el(id).classList.add("hidden"); }
+
+      function saveCloud() {
+        localStorage.setItem(CLOUD_KEY, JSON.stringify({ url: el("sbUrl").value.trim(), key: el("sbKey").value.trim() }));
+        closeModal("cloudModal");
+        alert("تم حفظ إعدادات Supabase.");
       }
-    };
 
-    /* Dialog Helpers */
-    function openDialog(title, bodyEl, buttons) {
-      document.getElementById("dialogTitle").textContent = title;
-      const body = document.getElementById("dialogBody");
-      const actions = document.getElementById("dialogActions");
-      body.innerHTML = ""; actions.innerHTML = "";
-      body.appendChild(bodyEl);
-      buttons.forEach(b => {
-        const btn = document.createElement("button");
-        btn.className = "text-btn";
-        btn.style.color = b.accent ? "var(--accent)" : "var(--muted)";
-        btn.textContent = b.label;
-        btn.onclick = b.onClick;
-        actions.appendChild(btn);
-      });
-      dialogModal.classList.add("open");
-    }
-    function closeDialog() { dialogModal.classList.remove("open"); }
-    dialogModal.onclick = (e) => { if (e.target === dialogModal) closeDialog(); };
+      async function saveSettings() {
+        const u = state.user;
+        u.payload = u.payload || {};
+        u.payload.proxy = el("setProxy").value.trim();
+        await dbSaveUser(u, false);
+        closeModal("settingsModal");
+      }
 
-    function openWallpaperDialog() {
-      const wrap = document.createElement("div");
-      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "10px";
-
-      const lbl1 = document.createElement("div"); lbl1.className = "hint";
-      lbl1.textContent = "Choose a photo from your device (saved permanently) or place 'bg.jpg' next to index.html:";
-      const fileIn = document.createElement("input");
-      fileIn.type = "file"; fileIn.accept = "image/*"; fileIn.className = "field";
-
-      const lbl2 = document.createElement("div"); lbl2.className = "hint"; lbl2.textContent = "Overlay Darkness (for text readability):";
-      const chips = document.createElement("div"); chips.className = "chips";
-      let chosenDim = state.bgDim;
-      [
-        { v: "0.55", label: "Bright Photo" },
-        { v: "0.78", label: "Balanced" },
-        { v: "0.90", label: "Dark" }
-      ].forEach(opt => {
-        const c = document.createElement("button");
-        c.className = "chip" + (chosenDim === opt.v ? " selected" : "");
-        c.textContent = opt.label;
-        c.onclick = () => {
-          chosenDim = opt.v;
-          chips.querySelectorAll(".chip").forEach(x => x.classList.remove("selected"));
-          c.classList.add("selected");
+      el("playlistForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const u = state.user;
+        const host = el("plHost").value.trim().replace(/\/+$/, "");
+        u.payload = {
+          ...(u.payload || {}),
+          note: el("plName").value.trim() || "قائمتي",
+          xtream: host && el("plUser").value && el("plPass").value ? { host, user: el("plUser").value.trim(), pass: el("plPass").value.trim() } : null,
+          m3uUrl: el("plM3u").value.trim()
         };
-        chips.appendChild(c);
-      });
+        await dbSaveUser(u, false);
+        el("footerPlaylist").textContent = u.payload.note;
+        closeModal("playlistsModal");
+        await refreshXtream();
+      };
 
-      wrap.append(lbl1, fileIn, lbl2, chips);
-      openDialog("Background Wallpaper", wrap, [
-        {
-          label: "RESET DEFAULT",
-          onClick: async () => {
-            await CacheDB.del("bg_image");
-            state.bgDim = "0.78";
-            saveSafe(LS.BG_DIM, "0.78");
-            applyBackground(null);
-            closeDialog();
+      el("localM3u").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const parsed = parseM3U(await f.text());
+        closeModal("playlistsModal");
+        state.section = "local";
+        el("homeView").classList.add("hidden");
+        el("playerView").classList.remove("hidden");
+        el("sectionTitle").textContent = f.name;
+        fillCatalog(parsed.categories, parsed.items);
+      };
+
+      function openProfile() {
+        const u = state.user;
+        const exp = state.xtreamInfo?.user_info?.exp_date
+          ? new Date(Number(state.xtreamInfo.user_info.exp_date) * 1000).toLocaleDateString("ar-EG")
+          : (u.expires_at ? new Date(u.expires_at).toLocaleDateString("ar-EG") : "غير محدود");
+        el("profileBody").innerHTML = `
+          <div><b>الاسم:</b> ${esc(u.name)}</div>
+          <div><b>البريد:</b> ${esc(u.email)}</div>
+          <div><b>نوع الحساب:</b> ${u.role === "admin" ? "مدير" : "مشترك"}</div>
+          <div><b>القائمة الحالية:</b> ${esc(u.payload?.note || "StreamBox")}</div>
+          <div><b>انتهاء الاشتراك:</b> ${esc(exp)}</div>`;
+        openModal("profileModal");
+      }
+
+      async function openAdminModal() { openModal("adminModal"); renderAdminCodes(); }
+      async function renderAdminCodes() {
+        state.adminCodes = await dbGetCodes();
+        el("adminCodesList").innerHTML = state.adminCodes.map((c, idx) => `
+          <div class="code-row">
+            <div><b>${esc(c.payload?.note || "باقة")} (${c.payload?.days || 30} يوم)</b><div style="color:#aaa;font-size:11px;">${c.used_by ? "مستخدم: " + esc(c.used_by) : (c.revoked ? "ملغى" : "نشط")}</div></div>
+            <button class="btn btn-sec" onclick="copyAdminCode(${idx})">نسخ</button>
+            ${!c.revoked && !c.used_by ? `<button class="btn btn-sec" onclick="revokeCodeIdx(${idx})">إلغاء</button>` : "<span></span>"}
+          </div>`).join("") || '<p class="muted">لا توجد رموز بعد.</p>';
+      }
+      window.copyAdminCode = (idx) => navigator.clipboard?.writeText(state.adminCodes[idx]?.code || "");
+      window.revokeCodeIdx = async (idx) => {
+        const c = state.adminCodes[idx];
+        if (!c) return;
+        await dbMarkCode(c.code, { revoked: true });
+        renderAdminCodes();
+      };
+
+      el("adminCodeForm").onsubmit = async (e) => {
+        e.preventDefault();
+        const host = el("aHost").value.trim().replace(/\/+$/, "");
+        const payload = {
+          days: Number(el("aDays").value) || 30,
+          note: el("aNote").value.trim() || "StreamBox",
+          xtream: host && el("aUser").value && el("aPass").value ? { host, user: el("aUser").value.trim(), pass: el("aPass").value.trim() } : null,
+          m3uUrl: el("aM3u").value.trim()
+        };
+        const code = encodeToken(payload);
+        await dbAddCode({ code, payload, revoked: false, used_by: null, created_at: new Date().toISOString() });
+        el("adminCodeTxt").textContent = code;
+        el("adminCodeRes").classList.remove("hidden");
+        renderAdminCodes();
+      };
+
+      const proxied = (url) => (state.user?.payload?.proxy ? state.user.payload.proxy + encodeURIComponent(url) : url);
+      const getFavs = () => JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+      const saveFavs = (f) => localStorage.setItem(FAV_KEY, JSON.stringify(f));
+
+      function fixPosterUrl(url) {
+        if (!url) return "";
+        const s = String(url).trim();
+        if (s.startsWith("//")) return "http:" + s;
+        if (s.startsWith("/") && state.user?.payload?.xtream?.host) return state.user.payload.xtream.host + s;
+        return s;
+      }
+
+      function parseM3U(text) {
+        const items = [], cats = new Set(); let cur = null;
+        for (const raw of text.split(/\r?\n/)) {
+          const line = raw.trim(); if (!line) continue;
+          if (line.startsWith("#EXTINF")) {
+            const name = line.split(",").slice(1).join(",").trim() || "قناة";
+            const stream_icon = (line.match(/tvg-logo="([^"]*)"/i) || [])[1] || "";
+            const category_id = (line.match(/group-title="([^"]*)"/i) || [])[1] || "عام";
+            cats.add(category_id); cur = { name, stream_icon, category_id };
+          } else if (!line.startsWith("#")) {
+            const category_id = cur?.category_id || "عام"; cats.add(category_id);
+            items.push({ name: cur?.name || line, stream_icon: cur?.stream_icon || "", category_id, directUrl: line, id: items.length + 1 });
+            cur = null;
           }
-        },
-        { label: "CANCEL", onClick: closeDialog },
-        {
-          label: "SAVE", accent: true,
-          onClick: async () => {
-            state.bgDim = chosenDim;
-            saveSafe(LS.BG_DIM, chosenDim);
-            if (fileIn.files && fileIn.files[0]) {
-              const dataUrl = await readFileAsDataUrl(fileIn.files[0]);
-              await CacheDB.set("bg_image", dataUrl);
-              applyBackground(dataUrl);
-            } else {
-              const existing = await CacheDB.get("bg_image");
-              applyBackground(existing);
+        }
+        return { categories: [...cats].map((c) => ({ category_id: c, category_name: c })), items };
+      }
+
+      async function refreshXtream() {
+        const x = state.user?.payload?.xtream;
+        if (!x) return;
+        try {
+          state.xtreamInfo = await fetch(proxied(`${x.host}/player_api.php?username=${encodeURIComponent(x.user)}&password=${encodeURIComponent(x.pass)}`)).then((r) => r.json());
+          const exp = state.xtreamInfo?.user_info?.exp_date;
+          el("footerExpiry").textContent = exp ? new Date(Number(exp) * 1000).toLocaleDateString("ar-EG") : "غير محدود";
+        } catch {}
+      }
+
+      function backHome() {
+        if (state.hls) { state.hls.destroy(); state.hls = null; }
+        el("video").pause(); el("video").src = "";
+        el("playerView").classList.add("hidden");
+        el("homeView").classList.remove("hidden");
+      }
+
+      async function openSection(sec) {
+        const u = state.user;
+        if (u.role !== "admin" && u.expires_at && new Date(u.expires_at) < new Date()) {
+          return alert("انتهت صلاحية اشتراكك.");
+        }
+        state.section = sec;
+        state.curIdx = -1;
+        el("homeView").classList.add("hidden");
+        el("playerView").classList.remove("hidden");
+        el("detailsBox").classList.add("hidden");
+        el("searchInput").value = "";
+        el("sectionTitle").textContent = { live: "البث المباشر", vod: "الأفلام", series: "المسلسلات", favorites: "المفضلة" }[sec] || "القائمة";
+        ["live", "vod", "series", "favorites"].forEach((t) => el(`tab-${t}`).classList.toggle("active", t === sec));
+
+        if (sec === "favorites") return fillCatalog([], getFavs());
+
+        const x = u.payload?.xtream;
+        if (x?.host) {
+          el("chanList").innerHTML = '<p class="muted" style="text-align:center;">جاري التحميل...</p>';
+          try {
+            const base = `${x.host}/player_api.php?username=${encodeURIComponent(x.user)}&password=${encodeURIComponent(x.pass)}`;
+            const act = { live: ["get_live_categories", "get_live_streams"], vod: ["get_vod_categories", "get_vod_streams"], series: ["get_series_categories", "get_series"] }[sec];
+            const [cats, items] = await Promise.all([
+              fetch(proxied(`${base}&action=${act[0]}`)).then((r) => r.json()),
+              fetch(proxied(`${base}&action=${act[1]}`)).then((r) => r.json())
+            ]);
+            fillCatalog(Array.isArray(cats) ? cats : [], Array.isArray(items) ? items.map((i) => ({ ...i, _sec: sec })) : []);
+          } catch {
+            el("chanList").innerHTML = '<p class="muted" style="text-align:center;">تعذر الاتصال بسيرفر Xtream (تحقق من CORS أو أضف بروكسي في الإعدادات).</p>';
+          }
+        } else if (u.payload?.m3uUrl) {
+          try {
+            const parsed = parseM3U(await fetch(proxied(u.payload.m3uUrl)).then((r) => r.text()));
+            fillCatalog(parsed.categories, parsed.items);
+          } catch {
+            el("chanList").innerHTML = '<p class="muted">تعذر تحميل رابط M3U.</p>';
+          }
+        } else {
+          el("chanList").innerHTML = '<p class="muted" style="text-align:center;">لا يوجد مصدر بث. أضف Xtream أو ملف M3U من قوائم التشغيل.</p>';
+        }
+      }
+
+      function fillCatalog(cats, items) {
+        state.items = items;
+        el("catSelect").innerHTML = '<option value="">كل التصنيفات</option>' + cats.map((c) => `<option value="${esc(c.category_id)}">${esc(c.category_name)}</option>`).join("");
+        renderCatalog();
+      }
+
+      function renderCatalog() {
+        const q = el("searchInput").value.trim().toLowerCase();
+        const cat = el("catSelect").value;
+        const favs = getFavs();
+        const isPosters = state.section === "vod" || state.section === "series";
+
+        state.filtered = state.items
+          .filter((it) => (!q || (it.name || it.title || "").toLowerCase().includes(q)) && (!cat || String(it.category_id) === String(cat)))
+          .slice(0, 240);
+
+        if (!state.filtered.length) {
+          el("chanList").innerHTML = '<p class="muted" style="text-align:center;">لا توجد نتائج.</p>';
+          return;
+        }
+
+        if (isPosters) {
+          el("chanList").innerHTML = `<div class="posters-grid">` + state.filtered.map((it, i) => {
+            const title = it.name || it.title || "فيلم";
+            const img = fixPosterUrl(it.stream_icon || it.cover || it.movie_image || "");
+            return `
+              <div class="poster-card ${i === state.curIdx ? "active" : ""}" role="button" tabindex="0" onclick="pickItem(${i})">
+                <div class="poster-img-wrap">
+                  ${img ? `<img src="${esc(img)}" loading="lazy" onerror="this.style.display='none'">` : ""}
+                </div>
+                <div class="p-title">${esc(title)}</div>
+              </div>`;
+          }).join("") + `</div>`;
+          return;
+        }
+
+        el("chanList").innerHTML = state.filtered.map((it, i) => {
+          const title = it.name || it.title || "عنصر";
+          const img = fixPosterUrl(it.stream_icon || it.cover || "");
+          const isFav = favs.some((f) => f.name === title);
+          return `
+            <div class="chan-btn ${i === state.curIdx ? "active" : ""}" onclick="pickItem(${i})">
+              ${img ? `<img src="${esc(img)}" loading="lazy" onerror="this.style.display='none'">` : ""}
+              <span class="name">${esc(title)}</span>
+              <button class="fav-star ${isFav ? "on" : ""}" onclick="event.stopPropagation();toggleFav(${i})">★</button>
+            </div>`;
+        }).join("");
+      }
+
+      window.toggleFav = (idx) => {
+        const it = state.filtered[idx];
+        const favs = getFavs();
+        const pos = favs.findIndex((f) => f.name === (it.name || it.title));
+        if (pos > -1) favs.splice(pos, 1); else favs.unshift({ ...it, _sec: it._sec || state.section });
+        saveFavs(favs);
+        renderCatalog();
+      };
+
+      function toggleCurrentFav() {
+        if (!state.curItem) return;
+        const favs = getFavs();
+        const pos = favs.findIndex((f) => f.name === (state.curItem.name || state.curItem.title));
+        if (pos > -1) favs.splice(pos, 1); else favs.unshift(state.curItem);
+        saveFavs(favs);
+      }
+
+      window.pickItem = async (idx) => {
+        state.curIdx = idx;
+        const it = state.filtered[idx];
+        if (!it) return;
+        state.curItem = it;
+        el("favCurrentBtn").classList.remove("hidden");
+        el("detailsBox").classList.add("hidden");
+        const sec = it._sec || state.section;
+
+        if (it.directUrl) {
+          playStream(it.directUrl, it.name, true);
+        } else {
+          const x = state.user?.payload?.xtream;
+          if (!x) return;
+
+          if (sec === "live") {
+            playStream(`${x.host}/live/${encodeURIComponent(x.user)}/${encodeURIComponent(x.pass)}/${it.stream_id}.m3u8`, it.name, true);
+            loadEPG(x, it.stream_id);
+          } else if (sec === "vod") {
+            const ext = it.container_extension || "mp4";
+            playStream(`${x.host}/movie/${encodeURIComponent(x.user)}/${encodeURIComponent(x.pass)}/${it.stream_id}.${ext}`, it.name, false);
+            loadVodInfo(x, it.stream_id);
+          } else if (sec === "series") {
+            await loadSeriesInfo(x, it.series_id, it.name);
+          }
+        }
+
+        renderCatalog();
+        if (window.innerWidth <= 900) {
+          (sec === "series" ? el("detailsBox") : el("playerStage")).scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+
+      async function loadEPG(x, id) {
+        el("epgTxt").textContent = "جاري جلب الدليل...";
+        try {
+          const d = await fetch(proxied(`${x.host}/player_api.php?username=${encodeURIComponent(x.user)}&password=${encodeURIComponent(x.pass)}&action=get_short_epg&stream_id=${id}&limit=1`)).then((r) => r.json());
+          const item = d.epg_listings?.[0];
+          el("epgTxt").textContent = item ? b64Decode(item.title) : "لا يتوفر دليل برامج";
+        } catch { el("epgTxt").textContent = "—"; }
+      }
+
+      async function loadVodInfo(x, id) {
+        try {
+          const d = await fetch(proxied(`${x.host}/player_api.php?username=${encodeURIComponent(x.user)}&password=${encodeURIComponent(x.pass)}&action=get_vod_info&vod_id=${id}`)).then((r) => r.json());
+          const inf = d.info || {};
+          const img = fixPosterUrl(inf.movie_image || state.curItem?.stream_icon || "");
+          el("detailsBox").classList.remove("hidden");
+          el("detailsBox").innerHTML = `${img ? `<img src="${esc(img)}" onerror="this.style.display='none'">` : ""}<div><h3 style="margin:0 0 6px;">${esc(inf.name || state.curItem?.name || "")}</h3><p class="muted" style="margin:0 0 6px;">${esc(inf.plot || "")}</p><small>التقييم: ${esc(inf.rating || "—")} • السنة: ${esc(inf.releasedate || "—")}</small></div>`;
+        } catch {}
+      }
+
+      async function loadSeriesInfo(x, id, name) {
+        el("epgTxt").textContent = "اختر الحلقة للمشاهدة";
+        try {
+          const d = await fetch(proxied(`${x.host}/player_api.php?username=${encodeURIComponent(x.user)}&password=${encodeURIComponent(x.pass)}&action=get_series_info&series_id=${id}`)).then((r) => r.json());
+          const eps = Object.values(d.episodes || {}).flat();
+          state.episodes = eps.map((ep) => ({
+            title: `${name} - ${ep.title || ("الحلقة " + (ep.episode_num || ""))}`,
+            label: `ح ${ep.episode_num || ""}`,
+            url: `${x.host}/series/${encodeURIComponent(x.user)}/${encodeURIComponent(x.pass)}/${ep.id}.${ep.container_extension || "mp4"}`
+          }));
+          const img = fixPosterUrl(d.info?.cover || state.curItem?.cover || "");
+          el("detailsBox").classList.remove("hidden");
+          el("detailsBox").innerHTML = `${img ? `<img src="${esc(img)}" onerror="this.style.display='none'">` : ""}<div><h3 style="margin:0 0 6px;">${esc(name)}</h3><p class="muted">${esc(d.info?.plot || "")}</p><div style="display:flex;flex-wrap:wrap;gap:6px;">${state.episodes.map((ep, idx) => `<button class="btn btn-sec" onclick="playEpisode(${idx})">${esc(ep.label)}</button>`).join("")}</div></div>`;
+        } catch {}
+      }
+
+      window.playEpisode = (idx) => {
+        const ep = state.episodes[idx];
+        if (!ep) return;
+        playStream(ep.url, ep.title, false);
+        if (window.innerWidth <= 900) el("playerStage").scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      const video = el("video");
+      function playStream(url, title, isLive) {
+        el("nowTitle").textContent = title;
+        el("liveBadge").classList.toggle("hidden", !isLive);
+        el("seekBar").classList.toggle("hidden", isLive);
+        el("qualitySelect").classList.add("hidden");
+
+        if (state.hls) { state.hls.destroy(); state.hls = null; }
+        const finalUrl = proxied(url);
+
+        if ((url.includes(".m3u8") || isLive) && window.Hls && Hls.isSupported()) {
+          const hls = new Hls({ enableWorker: true });
+          hls.loadSource(finalUrl);
+          hls.attachMedia(video);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            if (hls.levels.length > 1) {
+              el("qualitySelect").classList.remove("hidden");
+              el("qualitySelect").innerHTML = '<option value="-1">جودة: تلقائي</option>' + hls.levels.map((l, i) => `<option value="${i}">${l.height || Math.round(l.bitrate / 1000)}p</option>`).join("");
             }
-            closeDialog();
-          }
+            video.play().catch(() => {});
+          });
+          hls.on(Hls.Events.ERROR, (_, d) => {
+            if (d.fatal) {
+              if (d.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+              else if (d.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+              else el("epgTxt").textContent = "تعذر تشغيل البث (تحقق من CORS أو السيرفر)";
+            }
+          });
+          state.hls = hls;
+        } else {
+          video.src = finalUrl;
+          video.play().catch(() => {});
         }
-      ]);
-    }
-
-    function openPlayerSettingsDialog() {
-      const wrap = document.createElement("div");
-      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "10px";
-
-      const lbl1 = document.createElement("div"); lbl1.className = "hint"; lbl1.textContent = "Xtream Live Stream Format:";
-      const chips = document.createElement("div"); chips.className = "chips";
-      let chosenFmt = state.liveFormat;
-      ["m3u8", "ts"].forEach(fmt => {
-        const c = document.createElement("button");
-        c.className = "chip" + (chosenFmt === fmt ? " selected" : "");
-        c.textContent = fmt === "m3u8" ? "HLS (.m3u8)" : "MPEG-TS (.ts)";
-        c.onclick = () => {
-          chosenFmt = fmt;
-          chips.querySelectorAll(".chip").forEach(x => x.classList.remove("selected"));
-          c.classList.add("selected");
-        };
-        chips.appendChild(c);
-      });
-
-      const lbl2 = document.createElement("div"); lbl2.className = "hint"; lbl2.textContent = "Optional CORS Proxy Prefix (for M3U URL / Xtream):";
-      const proxyInput = document.createElement("input");
-      proxyInput.className = "field"; proxyInput.placeholder = "e.g. http://localhost:8080/"; proxyInput.value = state.corsProxy;
-
-      wrap.append(lbl1, chips, lbl2, proxyInput);
-      openDialog("Player & Proxy Settings", wrap, [
-        { label: "CANCEL", onClick: closeDialog },
-        {
-          label: "SAVE", accent: true,
-          onClick: () => {
-            state.liveFormat = chosenFmt;
-            state.corsProxy = proxyInput.value.trim();
-            saveSafe(LS.FMT, chosenFmt); saveSafe(LS.PROXY, state.corsProxy);
-            closeDialog();
-            if (state.xtreamConfig) loadXtream(state.xtreamConfig);
-            else render();
-          }
-        }
-      ]);
-    }
-
-    function openPinSetupDialog() {
-      const wrap = document.createElement("div");
-      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "8px";
-      const hint = document.createElement("div"); hint.className = "hint";
-      hint.textContent = "Set a 4-6 digit PIN to lock Settings (leave empty to remove):";
-      const input = document.createElement("input");
-      input.className = "field"; input.type = "password"; input.maxLength = 6; input.placeholder = "PIN";
-      wrap.append(hint, input);
-
-      openDialog("Parental Control PIN", wrap, [
-        { label: "CANCEL", onClick: closeDialog },
-        {
-          label: "SAVE", accent: true,
-          onClick: () => {
-            state.pin = input.value.replace(/\D/g, "");
-            saveSafe(LS.PIN, state.pin);
-            state.pinUnlocked = true;
-            closeDialog(); render();
-          }
-        }
-      ]);
-    }
-
-    function promptPinUnlock(onSuccess) {
-      const wrap = document.createElement("div");
-      wrap.style.display = "flex"; wrap.style.flexDirection = "column"; wrap.style.gap = "8px";
-      const input = document.createElement("input"); input.className = "field"; input.type = "password"; input.placeholder = "Enter PIN";
-      const err = document.createElement("div"); err.className = "err-text";
-      wrap.append(input, err);
-
-      openDialog("Enter Parental PIN", wrap, [
-        { label: "CANCEL", onClick: closeDialog },
-        {
-          label: "UNLOCK", accent: true,
-          onClick: () => {
-            if (input.value === state.pin) { state.pinUnlocked = true; closeDialog(); onSuccess(); }
-            else err.textContent = "Incorrect PIN";
-          }
-        }
-      ]);
-    }
-
-    function openAboutDialog() {
-      const p = document.createElement("div"); p.className = "hint";
-      p.textContent = "XTREME IPTV PRO (Web Edition v2.2.0)\nOffline IndexedDB Channel Cache, Back Button History & Category Memory, Custom Wallpaper, 4-Screen Multi-View & Stream Recording.";
-      openDialog("About XTREME IPTV PRO", p, [{ label: "OK", accent: true, onClick: closeDialog }]);
-    }
-
-    /* Init: Load Wallpaper & Saved Channels from Local Cache (NO re-download) */
-    (async function init() {
-      const savedBg = await CacheDB.get("bg_image");
-      applyBackground(savedBg);
-
-      const cached = await CacheDB.get("catalog");
-      if (cached && ((cached.live?.length || 0) + (cached.movies?.length || 0) + (cached.series?.length || 0) > 0)) {
-        state.live = cached.live || [];
-        state.movies = cached.movies || [];
-        state.series = cached.series || [];
-        state.expDateText = cached.expDateText || "—";
-        state.maxConnections = cached.maxConnections || "—";
-        state.accountStatus = cached.accountStatus || "Loaded from local cache";
-        if (cached.xtreamConfig) state.xtreamConfig = cached.xtreamConfig;
-        setStatus(`Loaded from local storage (No re-download): ${state.live.length} Live, ${state.movies.length} Movies, ${state.series.length} Series`, false, false);
-        render();
-        return;
       }
 
-      render();
-    })();
-  </script>
-</body>
+      function togglePlay() { video.paused ? video.play() : video.pause(); }
+      function toggleMute() { video.muted = !video.muted; el("muteBtn").textContent = video.muted ? "🔇" : "🔊"; }
+      function stepChannel(dir) { if (state.filtered.length) pickItem((state.curIdx + dir + state.filtered.length) % state.filtered.length); }
+      function togglePiP() { if (document.pictureInPictureEnabled) document.pictureInPictureElement ? document.exitPictureInPicture() : video.requestPictureInPicture(); }
+      function toggleFullscreen() {
+        const s = el("playerStage");
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } else {
+          (s.requestFullscreen || s.webkitRequestFullscreen || (() => video.webkitEnterFullscreen?.())).call(s);
+        }
+      }
+
+      video.onplay = () => (el("playBtn").textContent = "❚❚");
+      video.onpause = () => (el("playBtn").textContent = "▶");
+      video.ontimeupdate = () => {
+        const fmt = (t) => `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(Math.floor(t % 60)).padStart(2, "0")}`;
+        el("timeTxt").textContent = fmt(video.currentTime || 0);
+        if (video.duration) el("seekBar").value = (video.currentTime / video.duration) * 100;
+      };
+      el("seekBar").oninput = () => { if (video.duration) video.currentTime = (el("seekBar").value / 100) * video.duration; };
+      el("volBar").oninput = () => (video.volume = el("volBar").value);
+      el("speedSelect").onchange = () => (video.playbackRate = Number(el("speedSelect").value));
+      el("qualitySelect").onchange = () => { if (state.hls) state.hls.currentLevel = Number(el("qualitySelect").value); };
+      el("catSelect").onchange = renderCatalog;
+      el("searchInput").oninput = renderCatalog;
+
+      let idleTimer;
+      el("playerStage").onmousemove = () => {
+        el("playerStage").classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => { if (!video.paused) el("playerStage").classList.add("idle"); }, 3000);
+      };
+
+      async function boot() {
+        const c = getCloud(); el("sbUrl").value = c.url; el("sbKey").value = c.key;
+        const email = localStorage.getItem(SESS_KEY);
+        if (!email) return;
+        const user = await dbFindUser(email);
+        if (!user) return;
+        state.user = user;
+
+        el("authView").classList.add("hidden");
+        el("homeView").classList.remove("hidden");
+        el("adminHomeBtn").classList.toggle("hidden", user.role !== "admin");
+        el("settingsAdminBtn").classList.toggle("hidden", user.role !== "admin");
+
+        const p = user.payload || {};
+        el("footerPlaylist").textContent = p.note || "StreamBox";
+        el("footerExpiry").textContent = user.expires_at ? new Date(user.expires_at).toLocaleDateString("ar-EG") : "غير محدود";
+        el("setProxy").value = p.proxy || "";
+        el("plName").value = p.note || "";
+        el("plHost").value = p.xtream?.host || "";
+        el("plUser").value = p.xtream?.user || "";
+        el("plPass").value = p.xtream?.pass || "";
+        el("plM3u").value = p.m3uUrl || "";
+
+        refreshXtream();
+      }
+      boot();
+    </script>
+  </body>
 </html>
